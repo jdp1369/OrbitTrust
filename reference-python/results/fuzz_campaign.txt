@@ -1,0 +1,28 @@
+v0.4.4             anchor   runs=150 steps=20 violations=none
+v0.4.4             onboard  runs=150 steps=20 violations=none
+v0.4.3             anchor   runs=150 steps=20 violations=none
+v0.4.3             onboard  runs=150 steps=20 violations=none
+v1                 anchor   runs=150 steps=20 violations={'INV-AUTH-T': 47, 'INV-CAPS': 8, 'INV-MISB': 6, 'INV-AUTH-S': 6}
+    INV-AUTH-T: seed 0 step 7 after ['honest', 'inject', 'corrupt', 'corruptA', 'confirm', 'inject']: node 47e89b38 accepted a key for 54ee9d9f in epoch 2 that the terminal never computed
+    INV-CAPS: seed 6 step 6 after ['corruptA', 'corruptA', 'honest', 'tamper:escalate', 'tamper:drop', 'tamper:wrong_c']: node applied caps ['ackpace', 'cc', 'fec', 'reorder', 'rtx'] / token not issued for this session (client signed ['cc', 'fec', 'rtx'])
+    INV-MISB: seed 42 step 14 after ['honest', 'confirm', 'honest', 'inject', 'honest', 'tamper:resign_A']: key computed by 54716119 accepted for 415f7243
+    INV-AUTH-S: seed 42 step 14 after ['honest', 'confirm', 'honest', 'inject', 'honest', 'tamper:resign_A']: terminal activated epoch 8 with no matching node accept
+v1                 onboard  runs=150 steps=20 violations={'INV-AUTH-T': 40, 'INV-MISB': 10, 'INV-AUTH-S': 10, 'INV-CAPS': 10}
+    INV-AUTH-T: seed 0 step 7 after ['honest', 'inject', 'corrupt', 'corruptA', 'confirm', 'inject']: node 53210edd accepted a key for 54324ef3 in epoch 2 that the terminal never computed
+    INV-MISB: seed 4 step 9 after ['deviate', 'reactive', 'honest', 'tamper:drop', 'tamper:drop', 'tamper:resign_A']: key computed by 548f17f1 accepted for 413038ad
+    INV-AUTH-S: seed 4 step 9 after ['deviate', 'reactive', 'honest', 'tamper:drop', 'tamper:drop', 'tamper:resign_A']: terminal activated epoch 8 with no matching node accept
+    INV-CAPS: seed 5 step 13 after ['deviate', 'corrupt', 'inject', 'honest', 'honest', 'tamper:escalate']: node applied caps ['ackpace', 'cc', 'fec', 'reorder', 'rtx'] / token not issued for this session (client signed ['cc', 'fec', 'rtx'])
+v0.2               anchor   runs=150 steps=20 violations={'INV-CAPS': 8, 'INV-MISB': 12, 'INV-AUTH-S': 12}
+    INV-CAPS: seed 6 step 6 after ['corruptA', 'corruptA', 'honest', 'tamper:escalate', 'tamper:drop', 'tamper:wrong_c']: node applied caps ['ackpace', 'cc', 'fec', 'reorder', 'rtx'] / token not issued for this session (client signed ['cc', 'fec', 'rtx'])
+    INV-MISB: seed 9 step 14 after ['honest', 'inject', 'honest', 'tamper:own_ct', 'deviate', 'tamper:resign_A']: key computed by 54ad3f56 accepted for 41d687a0
+    INV-AUTH-S: seed 9 step 14 after ['honest', 'inject', 'honest', 'tamper:own_ct', 'deviate', 'tamper:resign_A']: terminal activated epoch 5 with no matching node accept
+v0.2               onboard  runs=150 steps=20 violations={'INV-CAPS': 10, 'INV-MISB': 14, 'INV-AUTH-S': 14}
+    INV-CAPS: seed 0 step 17 after ['inject', 'honest', 'tamper:own_ct', 'inject', 'deviate', 'tamper:escalate']: node applied caps ['ackpace', 'cc', 'fec', 'reorder', 'rtx'] / token not issued for this session (client signed ['cc', 'fec', 'rtx'])
+    INV-MISB: seed 4 step 9 after ['deviate', 'reactive', 'honest', 'tamper:drop', 'tamper:drop', 'tamper:resign_A']: key computed by 54436742 accepted for 41931cfd
+    INV-AUTH-S: seed 4 step 9 after ['deviate', 'reactive', 'honest', 'tamper:drop', 'tamper:drop', 'tamper:resign_A']: terminal activated epoch 8 with no matching node accept
+v0.3-pre-V2-fix    anchor   runs=150 steps=20 violations={'INV-MISB': 13, 'INV-AUTH-S': 13}
+    INV-MISB: seed 6 step 15 after ['reactive', 'deviate', 'tamper:drop', 'corruptA', 'deviate', 'tamper:resign_A']: key computed by 5402922b accepted for 41b491cc
+    INV-AUTH-S: seed 6 step 15 after ['reactive', 'deviate', 'tamper:drop', 'corruptA', 'deviate', 'tamper:resign_A']: terminal activated epoch 2 with no matching node accept
+v0.3-pre-V2-fix    onboard  runs=150 steps=20 violations={'INV-MISB': 18, 'INV-AUTH-S': 18}
+    INV-MISB: seed 4 step 9 after ['deviate', 'reactive', 'honest', 'tamper:drop', 'tamper:drop', 'tamper:resign_A']: key computed by 54f897db accepted for 41dfa6d7
+    INV-AUTH-S: seed 4 step 9 after ['deviate', 'reactive', 'honest', 'tamper:drop', 'tamper:drop', 'tamper:resign_A']: terminal activated epoch 8 with no matching node accept

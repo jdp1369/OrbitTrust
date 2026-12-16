@@ -1,0 +1,1228 @@
+  0.000     P_T -> S0     [radio   ]  2423 B  Phase 1 PDK flight 1 (ek_eph, ct_G, encrypted id_T)
+                          receiver: -; reads: clear: PdkFlight1
+                          eavesdropper: -; sees clear: PdkFlight1
+  0.004      S0 -> P_G    [feeder  ]  2423 B  bent-pipe relay: Phase 1 PDK flight 1 (ek_eph, ct_G, encrypted id_T)
+                          receiver: -; reads: clear: PdkFlight1
+                          eavesdropper: -; sees clear: PdkFlight1
+  0.012     P_G -> S0     [feeder  ]    36 B  Retry (address validation, no KEM work yet)
+                          receiver: -; reads: clear: Retry
+                          eavesdropper: -; sees clear: Retry
+  0.020      S0 -> P_T    [radio   ]    36 B  bent-pipe relay: Retry (address validation, no KEM work yet)
+                          receiver: -; reads: clear: Retry
+                          eavesdropper: -; sees clear: Retry
+  0.024     P_T -> S0     [radio   ]  2439 B  Phase 1 PDK flight 1 again, with Retry token
+                          receiver: -; reads: clear: PdkFlight1
+                          eavesdropper: -; sees clear: PdkFlight1
+  0.028      S0 -> P_G    [feeder  ]  2439 B  bent-pipe relay: Phase 1 PDK flight 1 again, with Retry token
+                          receiver: -; reads: clear: PdkFlight1
+                          eavesdropper: -; sees clear: PdkFlight1
+  0.036     P_G -> S0     [feeder  ]  2300 B  Phase 1 PDK flight 2 (ct_eph, encrypted ct_T)
+                          receiver: -; reads: clear: PdkFlight2
+                          eavesdropper: -; sees clear: PdkFlight2
+  0.044      S0 -> P_T    [radio   ]  2300 B  bent-pipe relay: Phase 1 PDK flight 2 (ct_eph, encrypted ct_T)
+                          receiver: -; reads: clear: PdkFlight2
+                          eavesdropper: -; sees clear: PdkFlight2
+  0.048     P_T -> S0     [radio   ]    75 B  Phase 1 Finished (terminal)
+                          receiver: -; reads: clear: Phase 1 Finished (MAC only)
+                          eavesdropper: -; sees clear: Phase 1 Finished (MAC only)
+  0.052      S0 -> P_G    [feeder  ]    75 B  bent-pipe relay: Phase 1 Finished (terminal)
+                          receiver: -; reads: clear: Phase 1 Finished (MAC only)
+                          eavesdropper: -; sees clear: Phase 1 Finished (MAC only)
+  0.060  ** P_G: Phase 1 complete; authenticated terminal 545967dc
+  0.060     P_G -> S0     [feeder  ]    39 B  Phase 1 Finished (gateway)
+                          receiver: -; reads: clear: Finished
+                          eavesdropper: -; sees clear: Finished
+  0.068      S0 -> P_T    [radio   ]    39 B  bent-pipe relay: Phase 1 Finished (gateway)
+                          receiver: -; reads: clear: Finished
+                          eavesdropper: -; sees clear: Finished
+  0.072  ** P_T: Phase 1 complete; gateway 47e45576 authenticated; K_tun0 and sid agreed
+  0.077  ** P_T: bringing up the access layer with S0 right after Phase 1 (no client yet: it binds the operator's service descriptor; P_G is the previous node, r = 0)
+  0.077     P_T -> S0     [radio   ]  3708 B  REACTIVE to S0 (bootstrap, r = 0)
+                          receiver: -; reads: clear: Reactive
+                          eavesdropper: -; sees clear: Reactive
+  0.081      S0 -> P_G    [feeder  ]  3724 B  REACT-REQ to P_G (previous node)
+                          receiver: isl: opened (ISL/feeder link key (SDLS)); reads: REACT-REQ
+                          eavesdropper: isl: no key
+  0.089     P_G -> S0     [feeder  ]  7153 B  HANDOFF to S0 (access layer, initial bootstrap, r = 0)
+                          receiver: isl: opened (ISL/feeder link key (SDLS)); reads: HANDOFF for terminal 545967dc, epoch 0, token caps []
+                          eavesdropper: isl: no key
+  0.097      S0 -> P_G    [feeder  ]   168 B  HANDOFF-ACK
+                          receiver: isl: opened (ISL/feeder link key (SDLS)); reads: HANDOFF-ACK
+                          eavesdropper: isl: no key
+  0.137     P_T -> S0     [radio   ]    52 B  CONFIRM_T (psid + MAC)
+                          receiver: -; reads: clear: ConfirmT
+                          eavesdropper: -; sees clear: ConfirmT
+  0.141      S0 -> P_T    [radio   ]    52 B  CONFIRM_S (key confirmed)
+                          receiver: -; reads: clear: ConfirmS
+                          eavesdropper: -; sees clear: ConfirmS
+  0.141      S0 -> P_G    [feeder  ]    56 B  route update: terminal now served here
+                          receiver: isl: opened (ISL/feeder link key (SDLS)); reads: ROUTE
+                          eavesdropper: isl: no key
+  0.145  ** P_T: access-layer epoch 0 active with S0
+  0.222       C -> P_T    [lan     ]  1143 B  inner handshake: ClientHello (KEM ct)
+                          receiver: -; reads: clear: inner ClientHello (public KEM ciphertext)
+  0.223     P_T -> S0     [radio   ]  1238 B  inner handshake: ClientHello (KEM ct) in tunnel
+                          receiver: acc: opened (access key, epoch 0), tun: no key; reads: a tunnel packet (opaque here)
+                          eavesdropper: acc: no key
+  0.227      S0 -> P_G    [feeder  ]  1181 B  uplink tunnel packet (acc layer removed)
+                          receiver: tun: opened (tunnel key K_tun0); reads: clear: inner ClientHello (public KEM ciphertext)
+                          eavesdropper: tun: no key
+  0.235     P_G -> S0     [feeder  ]    57 B  tunnel ACK
+                          receiver: tun: no key; reads: nothing
+                          eavesdropper: tun: no key
+  0.235     P_G -> Server [internet]  1143 B  inner packet forwarded to server
+                          receiver: -; reads: clear: inner ClientHello (public KEM ciphertext)
+                          eavesdropper: -; sees clear: inner ClientHello (public KEM ciphertext)
+  0.243      S0 -> P_T    [radio   ]   114 B  downlink tunnel packet
+                          receiver: acc: opened (access key, epoch 0), tun: opened (tunnel key K_tun0); reads: tunnel ACK for packet 1
+                          eavesdropper: acc: no key
+  0.255  Server -> P_G    [internet]    75 B  inner handshake: server reply
+                          receiver: inner: no key; reads: clear: an inner-session packet
+                          eavesdropper: inner: no key; sees clear: an inner-session packet
+  0.275     P_G -> S0     [feeder  ]   113 B  downlink tunnel packet
+                          receiver: tun: no key; reads: nothing
+                          eavesdropper: tun: no key
+  0.283      S0 -> P_T    [radio   ]   170 B  downlink tunnel packet
+                          receiver: acc: opened (access key, epoch 0), tun: opened (tunnel key K_tun0), inner: no key; reads: tunnel data for context 0 (carries an inner packet)
+                          eavesdropper: acc: no key
+  0.287     P_T -> C      [lan     ]    75 B  inner packet delivered to client
+                          receiver: inner: opened (inner session keys (client<->server)); reads: inner handshake reply
+  0.288  ** Client: inner session established; exporter value b derived
+  0.288       C -> P_T    [lan     ]    18 B  request a CONNECT-UDP context (authenticated connection)
+                          receiver: -; reads: clear: ctx_req
+  0.289     P_T -> C      [lan     ]   104 B  context 2 opened (ctx, nonce, sid, id_T, id_G)
+                          receiver: -; reads: clear: ctx
+  0.289     P_T -> S0     [radio   ]   136 B  CONTEXT-OPEN to P_G (in tunnel)
+                          receiver: acc: opened (access key, epoch 0), tun: no key; reads: a tunnel packet (opaque here)
+                          eavesdropper: acc: no key
+  0.290       C -> P_T    [lan     ]  8843 B  OT_DELEGATE capsule (token + client signature)
+                          receiver: -; reads: clear: DELEGATE
+  0.290       C -> P_T    [lan     ]   223 B  OT_DELEGATION frame to server (inside inner session)
+                          receiver: inner: no key; reads: clear: an inner-session packet
+  0.291  ** P_T: delegation accepted, caps ['cc', 'fec', 'rtx'] on context 2; P_T holds no inner keys
+  0.291     P_T -> S0     [radio   ]  8933 B  OT_DELEGATE forwarded to P_G (in tunnel)
+                          receiver: acc: opened (access key, epoch 0), tun: no key; reads: a tunnel packet (opaque here)
+                          eavesdropper: acc: no key
+  0.291     P_T -> S0     [radio   ]  8910 B  AUTH_UPDATE: new delegation set to the current tunnel node
+                          receiver: acc: opened (access key, epoch 0), tun: no key; reads: a tunnel packet (opaque here)
+                          eavesdropper: acc: no key
+  0.291     P_T -> S0     [radio   ]   318 B  OT_DELEGATION frame to server (inside inner session) in tunnel
+                          receiver: acc: opened (access key, epoch 0), tun: no key; reads: a tunnel packet (opaque here)
+                          eavesdropper: acc: no key
+  0.293      S0 -> P_G    [feeder  ]    79 B  uplink tunnel packet (acc layer removed)
+                          receiver: tun: opened (tunnel key K_tun0); reads: CTX-OPEN
+                          eavesdropper: tun: no key
+  0.295      S0 -> P_G    [feeder  ]  8876 B  uplink tunnel packet (acc layer removed)
+                          receiver: tun: opened (tunnel key K_tun0); reads: DELEGATE
+                          eavesdropper: tun: no key
+  0.295      S0 -> P_G    [feeder  ]  8853 B  uplink tunnel packet (acc layer removed)
+                          receiver: tun: opened (tunnel key K_tun0); reads: auth_update
+                          eavesdropper: tun: no key
+  0.295      S0 -> P_G    [feeder  ]   261 B  uplink tunnel packet (acc layer removed)
+                          receiver: tun: opened (tunnel key K_tun0), inner: no key; reads: tunnel data for context 2 (carries an inner packet)
+                          eavesdropper: tun: no key
+  0.303  ** P_G: delegation accepted for context 2, caps ['cc', 'fec', 'rtx']; cannot read the inner session
+  0.303  ** P_G: delegation set of this tunnel updated (1 client(s)); the next tunnel HANDOFF would carry it
+  0.303  ** P_G: applying delegated caps ['cc', 'fec', 'rtx'] to context 2
+  0.303     P_G -> S0     [feeder  ]    57 B  tunnel ACK
+                          receiver: tun: no key; reads: nothing
+                          eavesdropper: tun: no key
+  0.303     P_G -> Server [internet]   223 B  inner packet forwarded to server
+                          receiver: inner: opened (inner session keys (client<->server)); reads: OT_DELEGATION frame with the client's token
+                          eavesdropper: inner: no key; sees clear: an inner-session packet
+  0.311      S0 -> P_T    [radio   ]   114 B  downlink tunnel packet
+                          receiver: acc: opened (access key, epoch 0), tun: opened (tunnel key K_tun0); reads: tunnel ACK for packet 9
+                          eavesdropper: acc: no key
+  0.323  ** Server: token bound to this inner session: accepted
+  0.700       C -> P_T    [lan     ]   121 B  app data #1 (inner-encrypted)
+                          receiver: inner: no key; reads: clear: an inner-session packet
+  0.701     P_T -> S0     [radio   ]   216 B  app data #1 in tunnel
+                          receiver: acc: opened (access key, epoch 0), tun: no key; reads: a tunnel packet (opaque here)
+                          eavesdropper: acc: no key
+  0.705      S0 -> P_G    [feeder  ]   159 B  uplink tunnel packet (acc layer removed)
+                          receiver: tun: opened (tunnel key K_tun0), inner: no key; reads: tunnel data for context 2 (carries an inner packet)
+                          eavesdropper: tun: no key
+  0.713     P_G -> S0     [feeder  ]    58 B  tunnel ACK
+                          receiver: tun: no key; reads: nothing
+                          eavesdropper: tun: no key
+  0.713     P_G -> Server [internet]   121 B  inner packet forwarded to server
+                          receiver: inner: opened (inner session keys (client<->server)); reads: application data: "telemetry #1: lat 12.97 lon 77.59 batt 81%"
+                          eavesdropper: inner: no key; sees clear: an inner-session packet
+  0.721      S0 -> P_T    [radio   ]   115 B  downlink tunnel packet
+                          receiver: acc: opened (access key, epoch 0), tun: opened (tunnel key K_tun0); reads: tunnel ACK for packet 11
+                          eavesdropper: acc: no key
+  0.733  Server -> P_G    [internet]    85 B  app reply #1 (inner-encrypted)
+                          receiver: inner: no key; reads: clear: an inner-session packet
+                          eavesdropper: inner: no key; sees clear: an inner-session packet
+  0.753     P_G -> S0     [feeder  ]   123 B  downlink tunnel packet
+                          receiver: tun: no key; reads: nothing
+                          eavesdropper: tun: no key
+  0.761      S0 -> P_T    [radio   ]   180 B  downlink tunnel packet
+                          receiver: acc: opened (access key, epoch 0), tun: opened (tunnel key K_tun0), inner: no key; reads: tunnel data for context 2 (carries an inner packet)
+                          eavesdropper: acc: no key
+  0.765     P_T -> C      [lan     ]    85 B  inner packet delivered to client
+                          receiver: inner: opened (inner session keys (client<->server)); reads: application data: "ack #1"
+  1.100       C -> P_T    [lan     ]   121 B  app data #2 (inner-encrypted)
+                          receiver: inner: no key; reads: clear: an inner-session packet
+  1.101     P_T -> S0     [radio   ]   216 B  app data #2 in tunnel
+                          receiver: acc: opened (access key, epoch 0), tun: no key; reads: a tunnel packet (opaque here)
+                          eavesdropper: acc: no key
+  1.105      S0 -> P_G    [feeder  ]   159 B  uplink tunnel packet (acc layer removed)
+                          receiver: tun: opened (tunnel key K_tun0), inner: no key; reads: tunnel data for context 2 (carries an inner packet)
+                          eavesdropper: tun: no key
+  1.113     P_G -> S0     [feeder  ]    58 B  tunnel ACK
+                          receiver: tun: no key; reads: nothing
+                          eavesdropper: tun: no key
+  1.113     P_G -> Server [internet]   121 B  inner packet forwarded to server
+                          receiver: inner: opened (inner session keys (client<->server)); reads: application data: "telemetry #2: lat 12.97 lon 77.59 batt 81%"
+                          eavesdropper: inner: no key; sees clear: an inner-session packet
+  1.121      S0 -> P_T    [radio   ]   115 B  downlink tunnel packet
+                          receiver: acc: opened (access key, epoch 0), tun: opened (tunnel key K_tun0); reads: tunnel ACK for packet 13
+                          eavesdropper: acc: no key
+  1.133  Server -> P_G    [internet]    85 B  app reply #2 (inner-encrypted)
+                          receiver: inner: no key; reads: clear: an inner-session packet
+                          eavesdropper: inner: no key; sees clear: an inner-session packet
+  1.153     P_G -> S0     [feeder  ]   123 B  downlink tunnel packet
+                          receiver: tun: no key; reads: nothing
+                          eavesdropper: tun: no key
+  1.161      S0 -> P_T    [radio   ]   180 B  downlink tunnel packet
+                          receiver: acc: opened (access key, epoch 0), tun: opened (tunnel key K_tun0), inner: no key; reads: tunnel data for context 2 (carries an inner packet)
+                          eavesdropper: acc: no key
+  1.165     P_T -> C      [lan     ]    85 B  inner packet delivered to client
+                          receiver: inner: opened (inner session keys (client<->server)); reads: application data: "ack #2"
+  1.500       C -> P_T    [lan     ]   121 B  app data #3 (inner-encrypted)
+                          receiver: inner: no key; reads: clear: an inner-session packet
+  1.501     P_T -> S0     [radio   ]   216 B  app data #3 in tunnel
+                          receiver: acc: opened (access key, epoch 0), tun: no key; reads: a tunnel packet (opaque here)
+                          eavesdropper: acc: no key
+  1.505      S0 -> P_G    [feeder  ]   159 B  uplink tunnel packet (acc layer removed)
+                          receiver: tun: opened (tunnel key K_tun0), inner: no key; reads: tunnel data for context 2 (carries an inner packet)
+                          eavesdropper: tun: no key
+  1.513     P_G -> S0     [feeder  ]    58 B  tunnel ACK
+                          receiver: tun: no key; reads: nothing
+                          eavesdropper: tun: no key
+  1.513     P_G -> Server [internet]   121 B  inner packet forwarded to server
+                          receiver: inner: opened (inner session keys (client<->server)); reads: application data: "telemetry #3: lat 12.97 lon 77.59 batt 81%"
+                          eavesdropper: inner: no key; sees clear: an inner-session packet
+  1.521      S0 -> P_T    [radio   ]   115 B  downlink tunnel packet
+                          receiver: acc: opened (access key, epoch 0), tun: opened (tunnel key K_tun0); reads: tunnel ACK for packet 15
+                          eavesdropper: acc: no key
+  1.533  Server -> P_G    [internet]    85 B  app reply #3 (inner-encrypted)
+                          receiver: inner: no key; reads: clear: an inner-session packet
+                          eavesdropper: inner: no key; sees clear: an inner-session packet
+  1.553     P_G -> S0     [feeder  ]   123 B  downlink tunnel packet
+                          receiver: tun: no key; reads: nothing
+                          eavesdropper: tun: no key
+  1.561      S0 -> P_T    [radio   ]   180 B  downlink tunnel packet
+                          receiver: acc: opened (access key, epoch 0), tun: opened (tunnel key K_tun0), inner: no key; reads: tunnel data for context 2 (carries an inner packet)
+                          eavesdropper: acc: no key
+  1.565     P_T -> C      [lan     ]    85 B  inner packet delivered to client
+                          receiver: inner: opened (inner session keys (client<->server)); reads: application data: "ack #3"
+  1.900       C -> P_T    [lan     ]   121 B  app data #4 (inner-encrypted)
+                          receiver: inner: no key; reads: clear: an inner-session packet
+  1.901     P_T -> S0     [radio   ]   216 B  app data #4 in tunnel
+                          receiver: acc: opened (access key, epoch 0), tun: no key; reads: a tunnel packet (opaque here)
+                          eavesdropper: acc: no key
+  1.905      S0 -> P_G    [feeder  ]   159 B  uplink tunnel packet (acc layer removed)
+                          receiver: tun: opened (tunnel key K_tun0), inner: no key; reads: tunnel data for context 2 (carries an inner packet)
+                          eavesdropper: tun: no key
+  1.913     P_G -> S0     [feeder  ]    58 B  tunnel ACK
+                          receiver: tun: no key; reads: nothing
+                          eavesdropper: tun: no key
+  1.913     P_G -> Server [internet]   121 B  inner packet forwarded to server
+                          receiver: inner: opened (inner session keys (client<->server)); reads: application data: "telemetry #4: lat 12.97 lon 77.59 batt 81%"
+                          eavesdropper: inner: no key; sees clear: an inner-session packet
+  1.921      S0 -> P_T    [radio   ]   115 B  downlink tunnel packet
+                          receiver: acc: opened (access key, epoch 0), tun: opened (tunnel key K_tun0); reads: tunnel ACK for packet 17
+                          eavesdropper: acc: no key
+  1.933  Server -> P_G    [internet]    85 B  app reply #4 (inner-encrypted)
+                          receiver: inner: no key; reads: clear: an inner-session packet
+                          eavesdropper: inner: no key; sees clear: an inner-session packet
+  1.953     P_G -> S0     [feeder  ]   123 B  downlink tunnel packet
+                          receiver: tun: no key; reads: nothing
+                          eavesdropper: tun: no key
+  1.961      S0 -> P_T    [radio   ]   180 B  downlink tunnel packet
+                          receiver: acc: opened (access key, epoch 0), tun: opened (tunnel key K_tun0), inner: no key; reads: tunnel data for context 2 (carries an inner packet)
+                          eavesdropper: acc: no key
+  1.965     P_T -> C      [lan     ]    85 B  inner packet delivered to client
+                          receiver: inner: opened (inner session keys (client<->server)); reads: application data: "ack #4"
+  2.200  ** P_T: pre-positioning key for epoch 1 (next satellite S1 from the schedule)
+  2.200     P_T -> S0     [radio   ]  3624 B  PREPOS for epoch 1 (seq 0)
+                          receiver: acc: opened (access key, epoch 0); reads: PREPOS for epoch 1 (ct + sigma_T)
+                          eavesdropper: acc: no key
+  2.204      S0 -> S1     [isl     ]  7148 B  HANDOFF to S1
+                          receiver: isl: opened (ISL/feeder link key (SDLS)); reads: HANDOFF for terminal 545967dc, epoch 1, token caps []
+                          eavesdropper: isl: no key
+  2.210      S1 -> S0     [isl     ]   168 B  HANDOFF-ACK
+                          receiver: isl: opened (ISL/feeder link key (SDLS)); reads: HANDOFF-ACK
+                          eavesdropper: isl: no key
+  2.216      S0 -> P_T    [radio   ]   145 B  PREPOS-ACK
+                          receiver: acc: opened (access key, epoch 0); reads: PREPOS-ACK
+                          eavesdropper: acc: no key
+  2.220  ** P_T: PREPOS for epoch 1 acknowledged by the next node (relayed by the current one)
+  2.300       C -> P_T    [lan     ]   121 B  app data #5 (inner-encrypted)
+                          receiver: inner: no key; reads: clear: an inner-session packet
+  2.301     P_T -> S0     [radio   ]   216 B  app data #5 in tunnel
+                          receiver: acc: opened (access key, epoch 0), tun: no key; reads: a tunnel packet (opaque here)
+                          eavesdropper: acc: no key
+  2.305      S0 -> P_G    [feeder  ]   159 B  uplink tunnel packet (acc layer removed)
+                          receiver: tun: opened (tunnel key K_tun0), inner: no key; reads: tunnel data for context 2 (carries an inner packet)
+                          eavesdropper: tun: no key
+  2.313     P_G -> S0     [feeder  ]    58 B  tunnel ACK
+                          receiver: tun: no key; reads: nothing
+                          eavesdropper: tun: no key
+  2.313     P_G -> Server [internet]   121 B  inner packet forwarded to server
+                          receiver: inner: opened (inner session keys (client<->server)); reads: application data: "telemetry #5: lat 12.97 lon 77.59 batt 81%"
+                          eavesdropper: inner: no key; sees clear: an inner-session packet
+  2.321      S0 -> P_T    [radio   ]   115 B  downlink tunnel packet
+                          receiver: acc: opened (access key, epoch 0), tun: opened (tunnel key K_tun0); reads: tunnel ACK for packet 20
+                          eavesdropper: acc: no key
+  2.333  Server -> P_G    [internet]    85 B  app reply #5 (inner-encrypted)
+                          receiver: inner: no key; reads: clear: an inner-session packet
+                          eavesdropper: inner: no key; sees clear: an inner-session packet
+  2.353     P_G -> S0     [feeder  ]   123 B  downlink tunnel packet
+                          receiver: tun: no key; reads: nothing
+                          eavesdropper: tun: no key
+  2.361      S0 -> P_T    [radio   ]   180 B  downlink tunnel packet
+                          receiver: acc: opened (access key, epoch 0), tun: opened (tunnel key K_tun0), inner: no key; reads: tunnel data for context 2 (carries an inner packet)
+                          eavesdropper: acc: no key
+  2.365     P_T -> C      [lan     ]    85 B  inner packet delivered to client
+                          receiver: inner: opened (inner session keys (client<->server)); reads: application data: "ack #5"
+  2.700       C -> P_T    [lan     ]   121 B  app data #6 (inner-encrypted)
+                          receiver: inner: no key; reads: clear: an inner-session packet
+  2.701     P_T -> S0     [radio   ]   216 B  app data #6 in tunnel LOST
+                          eavesdropper: acc: no key
+  2.951  ** P_T: no tunnel ACK for packet 22; retransmitting locally (delegated cap 'rtx'). The inner bytes are resent unchanged; P_T cannot read them
+  2.951     P_T -> S0     [radio   ]   216 B  local retransmission (cap rtx) in tunnel
+                          receiver: acc: opened (access key, epoch 0), tun: no key; reads: a tunnel packet (opaque here)
+                          eavesdropper: acc: no key
+  2.955      S0 -> P_G    [feeder  ]   159 B  uplink tunnel packet (acc layer removed)
+                          receiver: tun: opened (tunnel key K_tun0), inner: no key; reads: tunnel data for context 2 (carries an inner packet)
+                          eavesdropper: tun: no key
+  2.963     P_G -> S0     [feeder  ]    58 B  tunnel ACK
+                          receiver: tun: no key; reads: nothing
+                          eavesdropper: tun: no key
+  2.963     P_G -> Server [internet]   121 B  inner packet forwarded to server
+                          receiver: inner: opened (inner session keys (client<->server)); reads: application data: "telemetry #6: lat 12.97 lon 77.59 batt 81%"
+                          eavesdropper: inner: no key; sees clear: an inner-session packet
+  2.971      S0 -> P_T    [radio   ]   115 B  downlink tunnel packet
+                          receiver: acc: opened (access key, epoch 0), tun: opened (tunnel key K_tun0); reads: tunnel ACK for packet 24
+                          eavesdropper: acc: no key
+  2.983  Server -> P_G    [internet]    85 B  app reply #6 (inner-encrypted)
+                          receiver: inner: no key; reads: clear: an inner-session packet
+                          eavesdropper: inner: no key; sees clear: an inner-session packet
+  3.000  ** Handover S0 -> S1 (epoch 1)
+  3.000     P_T -> S1     [radio   ]    52 B  CONFIRM_T (psid + MAC)
+                          receiver: -; reads: clear: ConfirmT
+                          eavesdropper: -; sees clear: ConfirmT
+  3.003     P_G -> S0     [feeder  ]   123 B  downlink tunnel packet
+                          receiver: tun: no key; reads: nothing
+                          eavesdropper: tun: no key
+  3.004      S1 -> P_T    [radio   ]    52 B  CONFIRM_S (key confirmed)
+                          receiver: -; reads: clear: ConfirmS
+                          eavesdropper: -; sees clear: ConfirmS
+  3.004      S1 -> P_G    [feeder  ]    56 B  route update: terminal now served here
+                          receiver: isl: opened (ISL/feeder link key (SDLS)); reads: ROUTE
+                          eavesdropper: isl: no key
+  3.008  ** P_T: access-layer epoch 1 active with S1
+  3.011      S0 -> P_T    [radio   ]   180 B  downlink tunnel packet
+                          receiver: acc: opened (access key, epoch 0), tun: opened (tunnel key K_tun0), inner: no key; reads: tunnel data for context 2 (carries an inner packet)
+                          eavesdropper: acc: no key
+  3.015     P_T -> C      [lan     ]    85 B  inner packet delivered to client
+                          receiver: inner: opened (inner session keys (client<->server)); reads: application data: "ack #6"
+  3.100       C -> P_T    [lan     ]   121 B  app data #7 (inner-encrypted)
+                          receiver: inner: no key; reads: clear: an inner-session packet
+  3.101     P_T -> S1     [radio   ]   216 B  app data #7 in tunnel
+                          receiver: acc: opened (access key, epoch 1), tun: no key; reads: a tunnel packet (opaque here)
+                          eavesdropper: acc: no key
+  3.105      S1 -> P_G    [feeder  ]   159 B  uplink tunnel packet (acc layer removed)
+                          receiver: tun: opened (tunnel key K_tun0), inner: no key; reads: tunnel data for context 2 (carries an inner packet)
+                          eavesdropper: tun: no key
+  3.113     P_G -> S1     [feeder  ]    58 B  tunnel ACK
+                          receiver: tun: no key; reads: nothing
+                          eavesdropper: tun: no key
+  3.113     P_G -> Server [internet]   121 B  inner packet forwarded to server
+                          receiver: inner: opened (inner session keys (client<->server)); reads: application data: "telemetry #7: lat 12.97 lon 77.59 batt 81%"
+                          eavesdropper: inner: no key; sees clear: an inner-session packet
+  3.120  ** S0 keeps 1 key(s) it once held (access key, epoch 0) and tries all of them on an overheard epoch-1 uplink packet: all fail
+  3.121      S1 -> P_T    [radio   ]   115 B  downlink tunnel packet
+                          receiver: acc: opened (access key, epoch 1), tun: opened (tunnel key K_tun0); reads: tunnel ACK for packet 26
+                          eavesdropper: acc: no key
+  3.133  Server -> P_G    [internet]    85 B  app reply #7 (inner-encrypted)
+                          receiver: inner: no key; reads: clear: an inner-session packet
+                          eavesdropper: inner: no key; sees clear: an inner-session packet
+  3.153     P_G -> S1     [feeder  ]   123 B  downlink tunnel packet
+                          receiver: tun: no key; reads: nothing
+                          eavesdropper: tun: no key
+  3.161      S1 -> P_T    [radio   ]   180 B  downlink tunnel packet
+                          receiver: acc: opened (access key, epoch 1), tun: opened (tunnel key K_tun0), inner: no key; reads: tunnel data for context 2 (carries an inner packet)
+                          eavesdropper: acc: no key
+  3.165     P_T -> C      [lan     ]    85 B  inner packet delivered to client
+                          receiver: inner: opened (inner session keys (client<->server)); reads: application data: "ack #7"
+  3.500       C -> P_T    [lan     ]   121 B  app data #8 (inner-encrypted)
+                          receiver: inner: no key; reads: clear: an inner-session packet
+  3.501     P_T -> S1     [radio   ]   216 B  app data #8 in tunnel
+                          receiver: acc: opened (access key, epoch 1), tun: no key; reads: a tunnel packet (opaque here)
+                          eavesdropper: acc: no key
+  3.505      S1 -> P_G    [feeder  ]   159 B  uplink tunnel packet (acc layer removed)
+                          receiver: tun: opened (tunnel key K_tun0), inner: no key; reads: tunnel data for context 2 (carries an inner packet)
+                          eavesdropper: tun: no key
+  3.513     P_G -> S1     [feeder  ]    58 B  tunnel ACK
+                          receiver: tun: no key; reads: nothing
+                          eavesdropper: tun: no key
+  3.513     P_G -> Server [internet]   121 B  inner packet forwarded to server
+                          receiver: inner: opened (inner session keys (client<->server)); reads: application data: "telemetry #8: lat 12.97 lon 77.59 batt 81%"
+                          eavesdropper: inner: no key; sees clear: an inner-session packet
+  3.521      S1 -> P_T    [radio   ]   115 B  downlink tunnel packet
+                          receiver: acc: opened (access key, epoch 1), tun: opened (tunnel key K_tun0); reads: tunnel ACK for packet 29
+                          eavesdropper: acc: no key
+  3.533  Server -> P_G    [internet]    85 B  app reply #8 (inner-encrypted)
+                          receiver: inner: no key; reads: clear: an inner-session packet
+                          eavesdropper: inner: no key; sees clear: an inner-session packet
+  3.553     P_G -> S1     [feeder  ]   123 B  downlink tunnel packet
+                          receiver: tun: no key; reads: nothing
+                          eavesdropper: tun: no key
+  3.561      S1 -> P_T    [radio   ]   180 B  downlink tunnel packet
+                          receiver: acc: opened (access key, epoch 1), tun: opened (tunnel key K_tun0), inner: no key; reads: tunnel data for context 2 (carries an inner packet)
+                          eavesdropper: acc: no key
+  3.565     P_T -> C      [lan     ]    85 B  inner packet delivered to client
+                          receiver: inner: opened (inner session keys (client<->server)); reads: application data: "ack #8"
+  3.900       C -> P_T    [lan     ]   121 B  app data #9 (inner-encrypted)
+                          receiver: inner: no key; reads: clear: an inner-session packet
+  3.901     P_T -> S1     [radio   ]   216 B  app data #9 in tunnel
+                          receiver: acc: opened (access key, epoch 1), tun: no key; reads: a tunnel packet (opaque here)
+                          eavesdropper: acc: no key
+  3.905      S1 -> P_G    [feeder  ]   159 B  uplink tunnel packet (acc layer removed)
+                          receiver: tun: opened (tunnel key K_tun0), inner: no key; reads: tunnel data for context 2 (carries an inner packet)
+                          eavesdropper: tun: no key
+  3.913     P_G -> S1     [feeder  ]    58 B  tunnel ACK
+                          receiver: tun: no key; reads: nothing
+                          eavesdropper: tun: no key
+  3.913     P_G -> Server [internet]   121 B  inner packet forwarded to server
+                          receiver: inner: opened (inner session keys (client<->server)); reads: application data: "telemetry #9: lat 12.97 lon 77.59 batt 81%"
+                          eavesdropper: inner: no key; sees clear: an inner-session packet
+  3.921      S1 -> P_T    [radio   ]   115 B  downlink tunnel packet
+                          receiver: acc: opened (access key, epoch 1), tun: opened (tunnel key K_tun0); reads: tunnel ACK for packet 31
+                          eavesdropper: acc: no key
+  3.933  Server -> P_G    [internet]    85 B  app reply #9 (inner-encrypted)
+                          receiver: inner: no key; reads: clear: an inner-session packet
+                          eavesdropper: inner: no key; sees clear: an inner-session packet
+  3.953     P_G -> S1     [feeder  ]   123 B  downlink tunnel packet
+                          receiver: tun: no key; reads: nothing
+                          eavesdropper: tun: no key
+  3.961      S1 -> P_T    [radio   ]   180 B  downlink tunnel packet
+                          receiver: acc: opened (access key, epoch 1), tun: opened (tunnel key K_tun0), inner: no key; reads: tunnel data for context 2 (carries an inner packet)
+                          eavesdropper: acc: no key
+  3.965     P_T -> C      [lan     ]    85 B  inner packet delivered to client
+                          receiver: inner: opened (inner session keys (client<->server)); reads: application data: "ack #9"
+  4.200  ** P_T: pre-positioning key for epoch 2 (next satellite S2 from the schedule)
+  4.200     P_T -> S1     [radio   ]  3624 B  PREPOS for epoch 2 (seq 0) LOST
+                          eavesdropper: acc: no key
+  4.300       C -> P_T    [lan     ]   123 B  app data #10 (inner-encrypted)
+                          receiver: inner: no key; reads: clear: an inner-session packet
+  4.301     P_T -> S1     [radio   ]   218 B  app data #10 in tunnel
+                          receiver: acc: opened (access key, epoch 1), tun: no key; reads: a tunnel packet (opaque here)
+                          eavesdropper: acc: no key
+  4.305      S1 -> P_G    [feeder  ]   161 B  uplink tunnel packet (acc layer removed)
+                          receiver: tun: opened (tunnel key K_tun0), inner: no key; reads: tunnel data for context 2 (carries an inner packet)
+                          eavesdropper: tun: no key
+  4.313     P_G -> S1     [feeder  ]    58 B  tunnel ACK
+                          receiver: tun: no key; reads: nothing
+                          eavesdropper: tun: no key
+  4.313     P_G -> Server [internet]   123 B  inner packet forwarded to server
+                          receiver: inner: opened (inner session keys (client<->server)); reads: application data: "telemetry #10: lat 12.97 lon 77.59 batt 81%"
+                          eavesdropper: inner: no key; sees clear: an inner-session packet
+  4.321      S1 -> P_T    [radio   ]   115 B  downlink tunnel packet
+                          receiver: acc: opened (access key, epoch 1), tun: opened (tunnel key K_tun0); reads: tunnel ACK for packet 34
+                          eavesdropper: acc: no key
+  4.333  Server -> P_G    [internet]    87 B  app reply #10 (inner-encrypted)
+                          receiver: inner: no key; reads: clear: an inner-session packet
+                          eavesdropper: inner: no key; sees clear: an inner-session packet
+  4.350  ** P_T: no PREPOS-ACK; retransmitting identical PREPOS (seq 1)
+  4.350     P_T -> S1     [radio   ]  3624 B  PREPOS for epoch 2 (retransmission, seq 1)
+                          receiver: acc: opened (access key, epoch 1); reads: PREPOS for epoch 2 (ct + sigma_T)
+                          eavesdropper: acc: no key
+  4.353     P_G -> S1     [feeder  ]   125 B  downlink tunnel packet
+                          receiver: tun: no key; reads: nothing
+                          eavesdropper: tun: no key
+  4.354      S1 -> S2     [isl     ]  7148 B  HANDOFF to S2
+                          receiver: isl: opened (ISL/feeder link key (SDLS)); reads: HANDOFF for terminal 545967dc, epoch 2, token caps []
+                          eavesdropper: isl: no key
+  4.360      S2 -> S1     [isl     ]   168 B  HANDOFF-ACK
+                          receiver: isl: opened (ISL/feeder link key (SDLS)); reads: HANDOFF-ACK
+                          eavesdropper: isl: no key
+  4.361      S1 -> P_T    [radio   ]   182 B  downlink tunnel packet
+                          receiver: acc: opened (access key, epoch 1), tun: opened (tunnel key K_tun0), inner: no key; reads: tunnel data for context 2 (carries an inner packet)
+                          eavesdropper: acc: no key
+  4.365     P_T -> C      [lan     ]    87 B  inner packet delivered to client
+                          receiver: inner: opened (inner session keys (client<->server)); reads: application data: "ack #10"
+  4.366      S1 -> P_T    [radio   ]   145 B  PREPOS-ACK
+                          receiver: acc: opened (access key, epoch 1); reads: PREPOS-ACK
+                          eavesdropper: acc: no key
+  4.370  ** P_T: PREPOS for epoch 2 acknowledged by the next node (relayed by the current one)
+  4.700       C -> P_T    [lan     ]   123 B  app data #11 (inner-encrypted)
+                          receiver: inner: no key; reads: clear: an inner-session packet
+  4.701     P_T -> S1     [radio   ]   218 B  app data #11 in tunnel
+                          receiver: acc: opened (access key, epoch 1), tun: no key; reads: a tunnel packet (opaque here)
+                          eavesdropper: acc: no key
+  4.705      S1 -> P_G    [feeder  ]   161 B  uplink tunnel packet (acc layer removed)
+                          receiver: tun: opened (tunnel key K_tun0), inner: no key; reads: tunnel data for context 2 (carries an inner packet)
+                          eavesdropper: tun: no key
+  4.713     P_G -> S1     [feeder  ]    58 B  tunnel ACK
+                          receiver: tun: no key; reads: nothing
+                          eavesdropper: tun: no key
+  4.713     P_G -> Server [internet]   123 B  inner packet forwarded to server
+                          receiver: inner: opened (inner session keys (client<->server)); reads: application data: "telemetry #11: lat 12.97 lon 77.59 batt 81%"
+                          eavesdropper: inner: no key; sees clear: an inner-session packet
+  4.721      S1 -> P_T    [radio   ]   115 B  downlink tunnel packet
+                          receiver: acc: opened (access key, epoch 1), tun: opened (tunnel key K_tun0); reads: tunnel ACK for packet 37
+                          eavesdropper: acc: no key
+  4.733  Server -> P_G    [internet]    87 B  app reply #11 (inner-encrypted)
+                          receiver: inner: no key; reads: clear: an inner-session packet
+                          eavesdropper: inner: no key; sees clear: an inner-session packet
+  4.753     P_G -> S1     [feeder  ]   125 B  downlink tunnel packet
+                          receiver: tun: no key; reads: nothing
+                          eavesdropper: tun: no key
+  4.761      S1 -> P_T    [radio   ]   182 B  downlink tunnel packet
+                          receiver: acc: opened (access key, epoch 1), tun: opened (tunnel key K_tun0), inner: no key; reads: tunnel data for context 2 (carries an inner packet)
+                          eavesdropper: acc: no key
+  4.765     P_T -> C      [lan     ]    87 B  inner packet delivered to client
+                          receiver: inner: opened (inner session keys (client<->server)); reads: application data: "ack #11"
+  5.000  ** Handover S1 -> S2 (epoch 2)
+  5.000     P_T -> S2     [radio   ]    52 B  CONFIRM_T (psid + MAC)
+                          receiver: -; reads: clear: ConfirmT
+                          eavesdropper: -; sees clear: ConfirmT
+  5.004      S2 -> P_T    [radio   ]    52 B  CONFIRM_S (key confirmed)
+                          receiver: -; reads: clear: ConfirmS
+                          eavesdropper: -; sees clear: ConfirmS
+  5.004      S2 -> P_G    [feeder  ]    56 B  route update: terminal now served here
+                          receiver: isl: opened (ISL/feeder link key (SDLS)); reads: ROUTE
+                          eavesdropper: isl: no key
+  5.008  ** P_T: access-layer epoch 2 active with S2
+  5.100       C -> P_T    [lan     ]   123 B  app data #12 (inner-encrypted)
+                          receiver: inner: no key; reads: clear: an inner-session packet
+  5.101     P_T -> S2     [radio   ]   218 B  app data #12 in tunnel
+                          receiver: acc: opened (access key, epoch 2), tun: no key; reads: a tunnel packet (opaque here)
+                          eavesdropper: acc: no key
+  5.105      S2 -> P_G    [feeder  ]   161 B  uplink tunnel packet (acc layer removed)
+                          receiver: tun: opened (tunnel key K_tun0), inner: no key; reads: tunnel data for context 2 (carries an inner packet)
+                          eavesdropper: tun: no key
+  5.113     P_G -> S2     [feeder  ]    58 B  tunnel ACK
+                          receiver: tun: no key; reads: nothing
+                          eavesdropper: tun: no key
+  5.113     P_G -> Server [internet]   123 B  inner packet forwarded to server
+                          receiver: inner: opened (inner session keys (client<->server)); reads: application data: "telemetry #12: lat 12.97 lon 77.59 batt 81%"
+                          eavesdropper: inner: no key; sees clear: an inner-session packet
+  5.120  ** S0 keeps 1 key(s) it once held (access key, epoch 0) and tries all of them on an overheard epoch-2 uplink packet: all fail
+  5.120  ** S1 keeps 1 key(s) it once held (access key, epoch 1) and tries all of them on an overheard epoch-2 uplink packet: all fail
+  5.121      S2 -> P_T    [radio   ]   115 B  downlink tunnel packet
+                          receiver: acc: opened (access key, epoch 2), tun: opened (tunnel key K_tun0); reads: tunnel ACK for packet 39
+                          eavesdropper: acc: no key
+  5.133  Server -> P_G    [internet]    87 B  app reply #12 (inner-encrypted)
+                          receiver: inner: no key; reads: clear: an inner-session packet
+                          eavesdropper: inner: no key; sees clear: an inner-session packet
+  5.153     P_G -> S2     [feeder  ]   125 B  downlink tunnel packet
+                          receiver: tun: no key; reads: nothing
+                          eavesdropper: tun: no key
+  5.161      S2 -> P_T    [radio   ]   182 B  downlink tunnel packet
+                          receiver: acc: opened (access key, epoch 2), tun: opened (tunnel key K_tun0), inner: no key; reads: tunnel data for context 2 (carries an inner packet)
+                          eavesdropper: acc: no key
+  5.165     P_T -> C      [lan     ]    87 B  inner packet delivered to client
+                          receiver: inner: opened (inner session keys (client<->server)); reads: application data: "ack #12"
+  5.500       C -> P_T    [lan     ]   123 B  app data #13 (inner-encrypted)
+                          receiver: inner: no key; reads: clear: an inner-session packet
+  5.501     P_T -> S2     [radio   ]   218 B  app data #13 in tunnel
+                          receiver: acc: opened (access key, epoch 2), tun: no key; reads: a tunnel packet (opaque here)
+                          eavesdropper: acc: no key
+  5.505      S2 -> P_G    [feeder  ]   161 B  uplink tunnel packet (acc layer removed)
+                          receiver: tun: opened (tunnel key K_tun0), inner: no key; reads: tunnel data for context 2 (carries an inner packet)
+                          eavesdropper: tun: no key
+  5.513     P_G -> S2     [feeder  ]    58 B  tunnel ACK
+                          receiver: tun: no key; reads: nothing
+                          eavesdropper: tun: no key
+  5.513     P_G -> Server [internet]   123 B  inner packet forwarded to server
+                          receiver: inner: opened (inner session keys (client<->server)); reads: application data: "telemetry #13: lat 12.97 lon 77.59 batt 81%"
+                          eavesdropper: inner: no key; sees clear: an inner-session packet
+  5.521      S2 -> P_T    [radio   ]   115 B  downlink tunnel packet
+                          receiver: acc: opened (access key, epoch 2), tun: opened (tunnel key K_tun0); reads: tunnel ACK for packet 42
+                          eavesdropper: acc: no key
+  5.533  Server -> P_G    [internet]    87 B  app reply #13 (inner-encrypted)
+                          receiver: inner: no key; reads: clear: an inner-session packet
+                          eavesdropper: inner: no key; sees clear: an inner-session packet
+  5.553     P_G -> S2     [feeder  ]   125 B  downlink tunnel packet
+                          receiver: tun: no key; reads: nothing
+                          eavesdropper: tun: no key
+  5.561      S2 -> P_T    [radio   ]   182 B  downlink tunnel packet
+                          receiver: acc: opened (access key, epoch 2), tun: opened (tunnel key K_tun0), inner: no key; reads: tunnel data for context 2 (carries an inner packet)
+                          eavesdropper: acc: no key
+  5.565     P_T -> C      [lan     ]    87 B  inner packet delivered to client
+                          receiver: inner: opened (inner session keys (client<->server)); reads: application data: "ack #13"
+  5.900       C -> P_T    [lan     ]   123 B  app data #14 (inner-encrypted)
+                          receiver: inner: no key; reads: clear: an inner-session packet
+  5.901     P_T -> S2     [radio   ]   218 B  app data #14 in tunnel
+                          receiver: acc: opened (access key, epoch 2), tun: no key; reads: a tunnel packet (opaque here)
+                          eavesdropper: acc: no key
+  5.905      S2 -> P_G    [feeder  ]   161 B  uplink tunnel packet (acc layer removed)
+                          receiver: tun: opened (tunnel key K_tun0), inner: no key; reads: tunnel data for context 2 (carries an inner packet)
+                          eavesdropper: tun: no key
+  5.913     P_G -> S2     [feeder  ]    58 B  tunnel ACK
+                          receiver: tun: no key; reads: nothing
+                          eavesdropper: tun: no key
+  5.913     P_G -> Server [internet]   123 B  inner packet forwarded to server
+                          receiver: inner: opened (inner session keys (client<->server)); reads: application data: "telemetry #14: lat 12.97 lon 77.59 batt 81%"
+                          eavesdropper: inner: no key; sees clear: an inner-session packet
+  5.921      S2 -> P_T    [radio   ]   115 B  downlink tunnel packet
+                          receiver: acc: opened (access key, epoch 2), tun: opened (tunnel key K_tun0); reads: tunnel ACK for packet 44
+                          eavesdropper: acc: no key
+  5.933  Server -> P_G    [internet]    87 B  app reply #14 (inner-encrypted)
+                          receiver: inner: no key; reads: clear: an inner-session packet
+                          eavesdropper: inner: no key; sees clear: an inner-session packet
+  5.953     P_G -> S2     [feeder  ]   125 B  downlink tunnel packet
+                          receiver: tun: no key; reads: nothing
+                          eavesdropper: tun: no key
+  5.961      S2 -> P_T    [radio   ]   182 B  downlink tunnel packet
+                          receiver: acc: opened (access key, epoch 2), tun: opened (tunnel key K_tun0), inner: no key; reads: tunnel data for context 2 (carries an inner packet)
+                          eavesdropper: acc: no key
+  5.965     P_T -> C      [lan     ]    87 B  inner packet delivered to client
+                          receiver: inner: opened (inner session keys (client<->server)); reads: application data: "ack #14"
+  6.200  ** P_T: pre-positioning key for epoch 3 (next satellite S3 from the schedule)
+  6.200     P_T -> S2     [radio   ]  3624 B  PREPOS for epoch 3 (seq 0)
+                          receiver: acc: opened (access key, epoch 2); reads: PREPOS for epoch 3 (ct + sigma_T)
+                          eavesdropper: acc: no key
+  6.204      S2 -> S3     [isl     ]  7148 B  HANDOFF to S3
+                          receiver: isl: opened (ISL/feeder link key (SDLS)); reads: HANDOFF for terminal 545967dc, epoch 3, token caps []
+                          eavesdropper: isl: no key
+  6.210      S3 -> S2     [isl     ]   168 B  HANDOFF-ACK
+                          receiver: isl: opened (ISL/feeder link key (SDLS)); reads: HANDOFF-ACK
+                          eavesdropper: isl: no key
+  6.216      S2 -> P_T    [radio   ]   145 B  PREPOS-ACK
+                          receiver: acc: opened (access key, epoch 2); reads: PREPOS-ACK
+                          eavesdropper: acc: no key
+  6.220  ** P_T: PREPOS for epoch 3 acknowledged by the next node (relayed by the current one)
+  6.300       C -> P_T    [lan     ]   123 B  app data #15 (inner-encrypted)
+                          receiver: inner: no key; reads: clear: an inner-session packet
+  6.301     P_T -> S2     [radio   ]   218 B  app data #15 in tunnel
+                          receiver: acc: opened (access key, epoch 2), tun: no key; reads: a tunnel packet (opaque here)
+                          eavesdropper: acc: no key
+  6.305      S2 -> P_G    [feeder  ]   161 B  uplink tunnel packet (acc layer removed)
+                          receiver: tun: opened (tunnel key K_tun0), inner: no key; reads: tunnel data for context 2 (carries an inner packet)
+                          eavesdropper: tun: no key
+  6.313     P_G -> S2     [feeder  ]    58 B  tunnel ACK
+                          receiver: tun: no key; reads: nothing
+                          eavesdropper: tun: no key
+  6.313     P_G -> Server [internet]   123 B  inner packet forwarded to server
+                          receiver: inner: opened (inner session keys (client<->server)); reads: application data: "telemetry #15: lat 12.97 lon 77.59 batt 81%"
+                          eavesdropper: inner: no key; sees clear: an inner-session packet
+  6.321      S2 -> P_T    [radio   ]   115 B  downlink tunnel packet
+                          receiver: acc: opened (access key, epoch 2), tun: opened (tunnel key K_tun0); reads: tunnel ACK for packet 47
+                          eavesdropper: acc: no key
+  6.333  Server -> P_G    [internet]    87 B  app reply #15 (inner-encrypted)
+                          receiver: inner: no key; reads: clear: an inner-session packet
+                          eavesdropper: inner: no key; sees clear: an inner-session packet
+  6.353     P_G -> S2     [feeder  ]   125 B  downlink tunnel packet
+                          receiver: tun: no key; reads: nothing
+                          eavesdropper: tun: no key
+  6.361      S2 -> P_T    [radio   ]   182 B  downlink tunnel packet
+                          receiver: acc: opened (access key, epoch 2), tun: opened (tunnel key K_tun0), inner: no key; reads: tunnel data for context 2 (carries an inner packet)
+                          eavesdropper: acc: no key
+  6.365     P_T -> C      [lan     ]    87 B  inner packet delivered to client
+                          receiver: inner: opened (inner session keys (client<->server)); reads: application data: "ack #15"
+  6.700       C -> P_T    [lan     ]   123 B  app data #16 (inner-encrypted)
+                          receiver: inner: no key; reads: clear: an inner-session packet
+  6.701     P_T -> S2     [radio   ]   218 B  app data #16 in tunnel
+                          receiver: acc: opened (access key, epoch 2), tun: no key; reads: a tunnel packet (opaque here)
+                          eavesdropper: acc: no key
+  6.705      S2 -> P_G    [feeder  ]   161 B  uplink tunnel packet (acc layer removed)
+                          receiver: tun: opened (tunnel key K_tun0), inner: no key; reads: tunnel data for context 2 (carries an inner packet)
+                          eavesdropper: tun: no key
+  6.713     P_G -> S2     [feeder  ]    58 B  tunnel ACK
+                          receiver: tun: no key; reads: nothing
+                          eavesdropper: tun: no key
+  6.713     P_G -> Server [internet]   123 B  inner packet forwarded to server
+                          receiver: inner: opened (inner session keys (client<->server)); reads: application data: "telemetry #16: lat 12.97 lon 77.59 batt 81%"
+                          eavesdropper: inner: no key; sees clear: an inner-session packet
+  6.721      S2 -> P_T    [radio   ]   115 B  downlink tunnel packet
+                          receiver: acc: opened (access key, epoch 2), tun: opened (tunnel key K_tun0); reads: tunnel ACK for packet 49
+                          eavesdropper: acc: no key
+  6.733  Server -> P_G    [internet]    87 B  app reply #16 (inner-encrypted)
+                          receiver: inner: no key; reads: clear: an inner-session packet
+                          eavesdropper: inner: no key; sees clear: an inner-session packet
+  6.753     P_G -> S2     [feeder  ]   125 B  downlink tunnel packet
+                          receiver: tun: no key; reads: nothing
+                          eavesdropper: tun: no key
+  6.761      S2 -> P_T    [radio   ]   182 B  downlink tunnel packet
+                          receiver: acc: opened (access key, epoch 2), tun: opened (tunnel key K_tun0), inner: no key; reads: tunnel data for context 2 (carries an inner packet)
+                          eavesdropper: acc: no key
+  6.765     P_T -> C      [lan     ]    87 B  inner packet delivered to client
+                          receiver: inner: opened (inner session keys (client<->server)); reads: application data: "ack #16"
+  7.000  ** Schedule deviation: S* is overhead instead of S3; P_T falls back to the reactive path
+  7.000     P_T -> S*     [radio   ]  3704 B  REACTIVE to S*
+                          receiver: -; reads: clear: Reactive
+                          eavesdropper: -; sees clear: Reactive
+  7.004      S* -> S2     [isl     ]  3719 B  REACT-REQ to S2 (previous node)
+                          receiver: isl: opened (ISL/feeder link key (SDLS)); reads: REACT-REQ
+                          eavesdropper: isl: no key
+  7.010      S2 -> S*     [isl     ]  7148 B  HANDOFF to S* (reactive)
+                          receiver: isl: opened (ISL/feeder link key (SDLS)); reads: HANDOFF for terminal 545967dc, epoch 3, token caps []
+                          eavesdropper: isl: no key
+  7.016      S* -> S2     [isl     ]   168 B  HANDOFF-ACK
+                          receiver: isl: opened (ISL/feeder link key (SDLS)); reads: HANDOFF-ACK
+                          eavesdropper: isl: no key
+  7.022      S2 -> P_T    [radio   ]   145 B  PREPOS-ACK
+                          receiver: acc: opened (access key, epoch 2); reads: PREPOS-ACK
+                          eavesdropper: acc: no key
+  7.026  ** P_T: reactive HANDOFF for epoch 3 acknowledged by the next node (relayed by the current one)
+  7.060     P_T -> S*     [radio   ]    52 B  CONFIRM_T (psid + MAC)
+                          receiver: -; reads: clear: ConfirmT
+                          eavesdropper: -; sees clear: ConfirmT
+  7.064      S* -> P_T    [radio   ]    52 B  CONFIRM_S (key confirmed)
+                          receiver: -; reads: clear: ConfirmS
+                          eavesdropper: -; sees clear: ConfirmS
+  7.064      S* -> P_G    [feeder  ]    56 B  route update: terminal now served here
+                          receiver: isl: opened (ISL/feeder link key (SDLS)); reads: ROUTE
+                          eavesdropper: isl: no key
+  7.068  ** P_T: access-layer epoch 3 active with S*
+  7.100       C -> P_T    [lan     ]   123 B  app data #17 (inner-encrypted)
+                          receiver: inner: no key; reads: clear: an inner-session packet
+  7.101     P_T -> S*     [radio   ]   218 B  app data #17 in tunnel
+                          receiver: acc: opened (access key, epoch 3), tun: no key; reads: a tunnel packet (opaque here)
+                          eavesdropper: acc: no key
+  7.105      S* -> P_G    [feeder  ]   161 B  uplink tunnel packet (acc layer removed)
+                          receiver: tun: opened (tunnel key K_tun0), inner: no key; reads: tunnel data for context 2 (carries an inner packet)
+                          eavesdropper: tun: no key
+  7.113     P_G -> S*     [feeder  ]    58 B  tunnel ACK
+                          receiver: tun: no key; reads: nothing
+                          eavesdropper: tun: no key
+  7.113     P_G -> Server [internet]   123 B  inner packet forwarded to server
+                          receiver: inner: opened (inner session keys (client<->server)); reads: application data: "telemetry #17: lat 12.97 lon 77.59 batt 81%"
+                          eavesdropper: inner: no key; sees clear: an inner-session packet
+  7.120  ** S0 keeps 1 key(s) it once held (access key, epoch 0) and tries all of them on an overheard epoch-3 uplink packet: all fail
+  7.120  ** S1 keeps 1 key(s) it once held (access key, epoch 1) and tries all of them on an overheard epoch-3 uplink packet: all fail
+  7.120  ** S2 keeps 1 key(s) it once held (access key, epoch 2) and tries all of them on an overheard epoch-3 uplink packet: all fail
+  7.120  ** S3 keeps 1 key(s) it once held (prepared key for epoch 3) and tries all of them on an overheard epoch-3 uplink packet: all fail
+  7.121      S* -> P_T    [radio   ]   115 B  downlink tunnel packet
+                          receiver: acc: opened (access key, epoch 3), tun: opened (tunnel key K_tun0); reads: tunnel ACK for packet 51
+                          eavesdropper: acc: no key
+  7.133  Server -> P_G    [internet]    87 B  app reply #17 (inner-encrypted)
+                          receiver: inner: no key; reads: clear: an inner-session packet
+                          eavesdropper: inner: no key; sees clear: an inner-session packet
+  7.153     P_G -> S*     [feeder  ]   125 B  downlink tunnel packet
+                          receiver: tun: no key; reads: nothing
+                          eavesdropper: tun: no key
+  7.161      S* -> P_T    [radio   ]   182 B  downlink tunnel packet
+                          receiver: acc: opened (access key, epoch 3), tun: opened (tunnel key K_tun0), inner: no key; reads: tunnel data for context 2 (carries an inner packet)
+                          eavesdropper: acc: no key
+  7.165     P_T -> C      [lan     ]    87 B  inner packet delivered to client
+                          receiver: inner: opened (inner session keys (client<->server)); reads: application data: "ack #17"
+  7.500       C -> P_T    [lan     ]   123 B  app data #18 (inner-encrypted)
+                          receiver: inner: no key; reads: clear: an inner-session packet
+  7.501     P_T -> S*     [radio   ]   218 B  app data #18 in tunnel
+                          receiver: acc: opened (access key, epoch 3), tun: no key; reads: a tunnel packet (opaque here)
+                          eavesdropper: acc: no key
+  7.505      S* -> P_G    [feeder  ]   161 B  uplink tunnel packet (acc layer removed)
+                          receiver: tun: opened (tunnel key K_tun0), inner: no key; reads: tunnel data for context 2 (carries an inner packet)
+                          eavesdropper: tun: no key
+  7.513     P_G -> S*     [feeder  ]    58 B  tunnel ACK
+                          receiver: tun: no key; reads: nothing
+                          eavesdropper: tun: no key
+  7.513     P_G -> Server [internet]   123 B  inner packet forwarded to server
+                          receiver: inner: opened (inner session keys (client<->server)); reads: application data: "telemetry #18: lat 12.97 lon 77.59 batt 81%"
+                          eavesdropper: inner: no key; sees clear: an inner-session packet
+  7.521      S* -> P_T    [radio   ]   115 B  downlink tunnel packet
+                          receiver: acc: opened (access key, epoch 3), tun: opened (tunnel key K_tun0); reads: tunnel ACK for packet 54
+                          eavesdropper: acc: no key
+  7.533  Server -> P_G    [internet]    87 B  app reply #18 (inner-encrypted)
+                          receiver: inner: no key; reads: clear: an inner-session packet
+                          eavesdropper: inner: no key; sees clear: an inner-session packet
+  7.553     P_G -> S*     [feeder  ]   125 B  downlink tunnel packet
+                          receiver: tun: no key; reads: nothing
+                          eavesdropper: tun: no key
+  7.561      S* -> P_T    [radio   ]   182 B  downlink tunnel packet
+                          receiver: acc: opened (access key, epoch 3), tun: opened (tunnel key K_tun0), inner: no key; reads: tunnel data for context 2 (carries an inner packet)
+                          eavesdropper: acc: no key
+  7.565     P_T -> C      [lan     ]    87 B  inner packet delivered to client
+                          receiver: inner: opened (inner session keys (client<->server)); reads: application data: "ack #18"
+  7.900       C -> P_T    [lan     ]   123 B  app data #19 (inner-encrypted)
+                          receiver: inner: no key; reads: clear: an inner-session packet
+  7.901     P_T -> S*     [radio   ]   218 B  app data #19 in tunnel
+                          receiver: acc: opened (access key, epoch 3), tun: no key; reads: a tunnel packet (opaque here)
+                          eavesdropper: acc: no key
+  7.905      S* -> P_G    [feeder  ]   161 B  uplink tunnel packet (acc layer removed)
+                          receiver: tun: opened (tunnel key K_tun0), inner: no key; reads: tunnel data for context 2 (carries an inner packet)
+                          eavesdropper: tun: no key
+  7.913     P_G -> S*     [feeder  ]    58 B  tunnel ACK
+                          receiver: tun: no key; reads: nothing
+                          eavesdropper: tun: no key
+  7.913     P_G -> Server [internet]   123 B  inner packet forwarded to server
+                          receiver: inner: opened (inner session keys (client<->server)); reads: application data: "telemetry #19: lat 12.97 lon 77.59 batt 81%"
+                          eavesdropper: inner: no key; sees clear: an inner-session packet
+  7.921      S* -> P_T    [radio   ]   115 B  downlink tunnel packet
+                          receiver: acc: opened (access key, epoch 3), tun: opened (tunnel key K_tun0); reads: tunnel ACK for packet 56
+                          eavesdropper: acc: no key
+  7.933  Server -> P_G    [internet]    87 B  app reply #19 (inner-encrypted)
+                          receiver: inner: no key; reads: clear: an inner-session packet
+                          eavesdropper: inner: no key; sees clear: an inner-session packet
+  7.953     P_G -> S*     [feeder  ]   125 B  downlink tunnel packet
+                          receiver: tun: no key; reads: nothing
+                          eavesdropper: tun: no key
+  7.961      S* -> P_T    [radio   ]   182 B  downlink tunnel packet
+                          receiver: acc: opened (access key, epoch 3), tun: opened (tunnel key K_tun0), inner: no key; reads: tunnel data for context 2 (carries an inner packet)
+                          eavesdropper: acc: no key
+  7.965     P_T -> C      [lan     ]    87 B  inner packet delivered to client
+                          receiver: inner: opened (inner session keys (client<->server)); reads: application data: "ack #19"
+  8.200  ** P_T: pre-positioning key for epoch 4 (next satellite S4 from the schedule)
+  8.200     P_T -> S*     [radio   ]  3624 B  PREPOS for epoch 4 (seq 0)
+                          receiver: acc: opened (access key, epoch 3); reads: PREPOS for epoch 4 (ct + sigma_T)
+                          eavesdropper: acc: no key
+  8.204      S* -> S4     [isl     ]  7148 B  HANDOFF to S4
+                          receiver: isl: opened (ISL/feeder link key (SDLS)); reads: HANDOFF for terminal 545967dc, epoch 4, token caps []
+                          eavesdropper: isl: no key
+  8.210      S4 -> S*     [isl     ]   168 B  HANDOFF-ACK
+                          receiver: isl: opened (ISL/feeder link key (SDLS)); reads: HANDOFF-ACK
+                          eavesdropper: isl: no key
+  8.216      S* -> P_T    [radio   ]   145 B  PREPOS-ACK
+                          receiver: acc: opened (access key, epoch 3); reads: PREPOS-ACK
+                          eavesdropper: acc: no key
+  8.220  ** P_T: PREPOS for epoch 4 acknowledged by the next node (relayed by the current one)
+  8.300       C -> P_T    [lan     ]   123 B  app data #20 (inner-encrypted)
+                          receiver: inner: no key; reads: clear: an inner-session packet
+  8.301     P_T -> S*     [radio   ]   218 B  app data #20 in tunnel
+                          receiver: acc: opened (access key, epoch 3), tun: no key; reads: a tunnel packet (opaque here)
+                          eavesdropper: acc: no key
+  8.305      S* -> P_G    [feeder  ]   161 B  uplink tunnel packet (acc layer removed)
+                          receiver: tun: opened (tunnel key K_tun0), inner: no key; reads: tunnel data for context 2 (carries an inner packet)
+                          eavesdropper: tun: no key
+  8.313     P_G -> S*     [feeder  ]    58 B  tunnel ACK
+                          receiver: tun: no key; reads: nothing
+                          eavesdropper: tun: no key
+  8.313     P_G -> Server [internet]   123 B  inner packet forwarded to server
+                          receiver: inner: opened (inner session keys (client<->server)); reads: application data: "telemetry #20: lat 12.97 lon 77.59 batt 81%"
+                          eavesdropper: inner: no key; sees clear: an inner-session packet
+  8.321      S* -> P_T    [radio   ]   115 B  downlink tunnel packet
+                          receiver: acc: opened (access key, epoch 3), tun: opened (tunnel key K_tun0); reads: tunnel ACK for packet 59
+                          eavesdropper: acc: no key
+  8.333  Server -> P_G    [internet]    87 B  app reply #20 (inner-encrypted)
+                          receiver: inner: no key; reads: clear: an inner-session packet
+                          eavesdropper: inner: no key; sees clear: an inner-session packet
+  8.353     P_G -> S*     [feeder  ]   125 B  downlink tunnel packet
+                          receiver: tun: no key; reads: nothing
+                          eavesdropper: tun: no key
+  8.361      S* -> P_T    [radio   ]   182 B  downlink tunnel packet
+                          receiver: acc: opened (access key, epoch 3), tun: opened (tunnel key K_tun0), inner: no key; reads: tunnel data for context 2 (carries an inner packet)
+                          eavesdropper: acc: no key
+  8.365     P_T -> C      [lan     ]    87 B  inner packet delivered to client
+                          receiver: inner: opened (inner session keys (client<->server)); reads: application data: "ack #20"
+  8.700       C -> P_T    [lan     ]   123 B  app data #21 (inner-encrypted)
+                          receiver: inner: no key; reads: clear: an inner-session packet
+  8.701     P_T -> S*     [radio   ]   218 B  app data #21 in tunnel
+                          receiver: acc: opened (access key, epoch 3), tun: no key; reads: a tunnel packet (opaque here)
+                          eavesdropper: acc: no key
+  8.705      S* -> P_G    [feeder  ]   161 B  uplink tunnel packet (acc layer removed)
+                          receiver: tun: opened (tunnel key K_tun0), inner: no key; reads: tunnel data for context 2 (carries an inner packet)
+                          eavesdropper: tun: no key
+  8.713     P_G -> S*     [feeder  ]    58 B  tunnel ACK
+                          receiver: tun: no key; reads: nothing
+                          eavesdropper: tun: no key
+  8.713     P_G -> Server [internet]   123 B  inner packet forwarded to server
+                          receiver: inner: opened (inner session keys (client<->server)); reads: application data: "telemetry #21: lat 12.97 lon 77.59 batt 81%"
+                          eavesdropper: inner: no key; sees clear: an inner-session packet
+  8.721      S* -> P_T    [radio   ]   115 B  downlink tunnel packet
+                          receiver: acc: opened (access key, epoch 3), tun: opened (tunnel key K_tun0); reads: tunnel ACK for packet 61
+                          eavesdropper: acc: no key
+  8.733  Server -> P_G    [internet]    87 B  app reply #21 (inner-encrypted)
+                          receiver: inner: no key; reads: clear: an inner-session packet
+                          eavesdropper: inner: no key; sees clear: an inner-session packet
+  8.753     P_G -> S*     [feeder  ]   125 B  downlink tunnel packet
+                          receiver: tun: no key; reads: nothing
+                          eavesdropper: tun: no key
+  8.761      S* -> P_T    [radio   ]   182 B  downlink tunnel packet
+                          receiver: acc: opened (access key, epoch 3), tun: opened (tunnel key K_tun0), inner: no key; reads: tunnel data for context 2 (carries an inner packet)
+                          eavesdropper: acc: no key
+  8.765     P_T -> C      [lan     ]    87 B  inner packet delivered to client
+                          receiver: inner: opened (inner session keys (client<->server)); reads: application data: "ack #21"
+  9.000  ** Handover S* -> S4 (epoch 4)
+  9.000     P_T -> S4     [radio   ]    52 B  CONFIRM_T (psid + MAC)
+                          receiver: -; reads: clear: ConfirmT
+                          eavesdropper: -; sees clear: ConfirmT
+  9.004      S4 -> P_T    [radio   ]    52 B  CONFIRM_S (key confirmed)
+                          receiver: -; reads: clear: ConfirmS
+                          eavesdropper: -; sees clear: ConfirmS
+  9.004      S4 -> P_G    [feeder  ]    56 B  route update: terminal now served here
+                          receiver: isl: opened (ISL/feeder link key (SDLS)); reads: ROUTE
+                          eavesdropper: isl: no key
+  9.008  ** P_T: access-layer epoch 4 active with S4
+  9.100       C -> P_T    [lan     ]   123 B  app data #22 (inner-encrypted)
+                          receiver: inner: no key; reads: clear: an inner-session packet
+  9.101     P_T -> S4     [radio   ]   218 B  app data #22 in tunnel
+                          receiver: acc: opened (access key, epoch 4), tun: no key; reads: a tunnel packet (opaque here)
+                          eavesdropper: acc: no key
+  9.105      S4 -> P_G    [feeder  ]   161 B  uplink tunnel packet (acc layer removed)
+                          receiver: tun: opened (tunnel key K_tun0), inner: no key; reads: tunnel data for context 2 (carries an inner packet)
+                          eavesdropper: tun: no key
+  9.113     P_G -> S4     [feeder  ]    58 B  tunnel ACK
+                          receiver: tun: no key; reads: nothing
+                          eavesdropper: tun: no key
+  9.113     P_G -> Server [internet]   123 B  inner packet forwarded to server
+                          receiver: inner: opened (inner session keys (client<->server)); reads: application data: "telemetry #22: lat 12.97 lon 77.59 batt 81%"
+                          eavesdropper: inner: no key; sees clear: an inner-session packet
+  9.120  ** S0 keeps 1 key(s) it once held (access key, epoch 0) and tries all of them on an overheard epoch-4 uplink packet: all fail
+  9.120  ** S1 keeps 1 key(s) it once held (access key, epoch 1) and tries all of them on an overheard epoch-4 uplink packet: all fail
+  9.120  ** S2 keeps 1 key(s) it once held (access key, epoch 2) and tries all of them on an overheard epoch-4 uplink packet: all fail
+  9.120  ** S3 keeps 1 key(s) it once held (prepared key for epoch 3) and tries all of them on an overheard epoch-4 uplink packet: all fail
+  9.120  ** S* keeps 1 key(s) it once held (access key, epoch 3) and tries all of them on an overheard epoch-4 uplink packet: all fail
+  9.121      S4 -> P_T    [radio   ]   115 B  downlink tunnel packet
+                          receiver: acc: opened (access key, epoch 4), tun: opened (tunnel key K_tun0); reads: tunnel ACK for packet 63
+                          eavesdropper: acc: no key
+  9.133  Server -> P_G    [internet]    87 B  app reply #22 (inner-encrypted)
+                          receiver: inner: no key; reads: clear: an inner-session packet
+                          eavesdropper: inner: no key; sees clear: an inner-session packet
+  9.153     P_G -> S4     [feeder  ]   125 B  downlink tunnel packet
+                          receiver: tun: no key; reads: nothing
+                          eavesdropper: tun: no key
+  9.161      S4 -> P_T    [radio   ]   182 B  downlink tunnel packet
+                          receiver: acc: opened (access key, epoch 4), tun: opened (tunnel key K_tun0), inner: no key; reads: tunnel data for context 2 (carries an inner packet)
+                          eavesdropper: acc: no key
+  9.165     P_T -> C      [lan     ]    87 B  inner packet delivered to client
+                          receiver: inner: opened (inner session keys (client<->server)); reads: application data: "ack #22"
+  9.500       C -> P_T    [lan     ]   123 B  app data #23 (inner-encrypted)
+                          receiver: inner: no key; reads: clear: an inner-session packet
+  9.501     P_T -> S4     [radio   ]   218 B  app data #23 in tunnel
+                          receiver: acc: opened (access key, epoch 4), tun: no key; reads: a tunnel packet (opaque here)
+                          eavesdropper: acc: no key
+  9.505      S4 -> P_G    [feeder  ]   161 B  uplink tunnel packet (acc layer removed)
+                          receiver: tun: opened (tunnel key K_tun0), inner: no key; reads: tunnel data for context 2 (carries an inner packet)
+                          eavesdropper: tun: no key
+  9.513     P_G -> S4     [feeder  ]    58 B  tunnel ACK
+                          receiver: tun: no key; reads: nothing
+                          eavesdropper: tun: no key
+  9.513     P_G -> Server [internet]   123 B  inner packet forwarded to server
+                          receiver: inner: opened (inner session keys (client<->server)); reads: application data: "telemetry #23: lat 12.97 lon 77.59 batt 81%"
+                          eavesdropper: inner: no key; sees clear: an inner-session packet
+  9.521      S4 -> P_T    [radio   ]   115 B  downlink tunnel packet
+                          receiver: acc: opened (access key, epoch 4), tun: opened (tunnel key K_tun0); reads: tunnel ACK for packet 66
+                          eavesdropper: acc: no key
+  9.533  Server -> P_G    [internet]    87 B  app reply #23 (inner-encrypted)
+                          receiver: inner: no key; reads: clear: an inner-session packet
+                          eavesdropper: inner: no key; sees clear: an inner-session packet
+  9.553     P_G -> S4     [feeder  ]   125 B  downlink tunnel packet
+                          receiver: tun: no key; reads: nothing
+                          eavesdropper: tun: no key
+  9.561      S4 -> P_T    [radio   ]   182 B  downlink tunnel packet
+                          receiver: acc: opened (access key, epoch 4), tun: opened (tunnel key K_tun0), inner: no key; reads: tunnel data for context 2 (carries an inner packet)
+                          eavesdropper: acc: no key
+  9.565     P_T -> C      [lan     ]    87 B  inner packet delivered to client
+                          receiver: inner: opened (inner session keys (client<->server)); reads: application data: "ack #23"
+  9.900       C -> P_T    [lan     ]   123 B  app data #24 (inner-encrypted)
+                          receiver: inner: no key; reads: clear: an inner-session packet
+  9.901     P_T -> S4     [radio   ]   218 B  app data #24 in tunnel
+                          receiver: acc: opened (access key, epoch 4), tun: no key; reads: a tunnel packet (opaque here)
+                          eavesdropper: acc: no key
+  9.905      S4 -> P_G    [feeder  ]   161 B  uplink tunnel packet (acc layer removed)
+                          receiver: tun: opened (tunnel key K_tun0), inner: no key; reads: tunnel data for context 2 (carries an inner packet)
+                          eavesdropper: tun: no key
+  9.913     P_G -> S4     [feeder  ]    58 B  tunnel ACK
+                          receiver: tun: no key; reads: nothing
+                          eavesdropper: tun: no key
+  9.913     P_G -> Server [internet]   123 B  inner packet forwarded to server
+                          receiver: inner: opened (inner session keys (client<->server)); reads: application data: "telemetry #24: lat 12.97 lon 77.59 batt 81%"
+                          eavesdropper: inner: no key; sees clear: an inner-session packet
+  9.921      S4 -> P_T    [radio   ]   115 B  downlink tunnel packet
+                          receiver: acc: opened (access key, epoch 4), tun: opened (tunnel key K_tun0); reads: tunnel ACK for packet 68
+                          eavesdropper: acc: no key
+  9.933  Server -> P_G    [internet]    87 B  app reply #24 (inner-encrypted)
+                          receiver: inner: no key; reads: clear: an inner-session packet
+                          eavesdropper: inner: no key; sees clear: an inner-session packet
+  9.953     P_G -> S4     [feeder  ]   125 B  downlink tunnel packet
+                          receiver: tun: no key; reads: nothing
+                          eavesdropper: tun: no key
+  9.961      S4 -> P_T    [radio   ]   182 B  downlink tunnel packet
+                          receiver: acc: opened (access key, epoch 4), tun: opened (tunnel key K_tun0), inner: no key; reads: tunnel data for context 2 (carries an inner packet)
+                          eavesdropper: acc: no key
+  9.965     P_T -> C      [lan     ]    87 B  inner packet delivered to client
+                          receiver: inner: opened (inner session keys (client<->server)); reads: application data: "ack #24"
+ 10.000  ** S4 loses its inter-satellite links (outage starts)
+ 10.200  ** P_T: pre-positioning key for epoch 5 (next satellite S5 from the schedule)
+ 10.200     P_T -> S4     [radio   ]  3624 B  PREPOS for epoch 5 (seq 0)
+                          receiver: acc: opened (access key, epoch 4); reads: PREPOS for epoch 5 (ct + sigma_T)
+                          eavesdropper: acc: no key
+ 10.204      S4 -> S5     [isl     ]  7148 B  HANDOFF to S5 LOST
+                          eavesdropper: isl: no key
+ 10.300       C -> P_T    [lan     ]   123 B  app data #25 (inner-encrypted)
+                          receiver: inner: no key; reads: clear: an inner-session packet
+ 10.301     P_T -> S4     [radio   ]   218 B  app data #25 in tunnel
+                          receiver: acc: opened (access key, epoch 4), tun: no key; reads: a tunnel packet (opaque here)
+                          eavesdropper: acc: no key
+ 10.305      S4 -> P_G    [feeder  ]   161 B  uplink tunnel packet (acc layer removed)
+                          receiver: tun: opened (tunnel key K_tun0), inner: no key; reads: tunnel data for context 2 (carries an inner packet)
+                          eavesdropper: tun: no key
+ 10.313     P_G -> S4     [feeder  ]    58 B  tunnel ACK
+                          receiver: tun: no key; reads: nothing
+                          eavesdropper: tun: no key
+ 10.313     P_G -> Server [internet]   123 B  inner packet forwarded to server
+                          receiver: inner: opened (inner session keys (client<->server)); reads: application data: "telemetry #25: lat 12.97 lon 77.59 batt 81%"
+                          eavesdropper: inner: no key; sees clear: an inner-session packet
+ 10.321      S4 -> P_T    [radio   ]   115 B  downlink tunnel packet
+                          receiver: acc: opened (access key, epoch 4), tun: opened (tunnel key K_tun0); reads: tunnel ACK for packet 71
+                          eavesdropper: acc: no key
+ 10.333  Server -> P_G    [internet]    87 B  app reply #25 (inner-encrypted)
+                          receiver: inner: no key; reads: clear: an inner-session packet
+                          eavesdropper: inner: no key; sees clear: an inner-session packet
+ 10.350  ** P_T: no PREPOS-ACK; retransmitting identical PREPOS (seq 1)
+ 10.350     P_T -> S4     [radio   ]  3624 B  PREPOS for epoch 5 (retransmission, seq 1)
+                          receiver: acc: opened (access key, epoch 4); reads: PREPOS for epoch 5 (ct + sigma_T)
+                          eavesdropper: acc: no key
+ 10.353     P_G -> S4     [feeder  ]   125 B  downlink tunnel packet
+                          receiver: tun: no key; reads: nothing
+                          eavesdropper: tun: no key
+ 10.354      S4 -> S5     [isl     ]  7148 B  HANDOFF to S5 LOST
+                          eavesdropper: isl: no key
+ 10.361      S4 -> P_T    [radio   ]   182 B  downlink tunnel packet
+                          receiver: acc: opened (access key, epoch 4), tun: opened (tunnel key K_tun0), inner: no key; reads: tunnel data for context 2 (carries an inner packet)
+                          eavesdropper: acc: no key
+ 10.365     P_T -> C      [lan     ]    87 B  inner packet delivered to client
+                          receiver: inner: opened (inner session keys (client<->server)); reads: application data: "ack #25"
+ 10.500  ** P_T: no PREPOS-ACK; retransmitting identical PREPOS (seq 2)
+ 10.500     P_T -> S4     [radio   ]  3624 B  PREPOS for epoch 5 (retransmission, seq 2)
+                          receiver: acc: opened (access key, epoch 4); reads: PREPOS for epoch 5 (ct + sigma_T)
+                          eavesdropper: acc: no key
+ 10.504      S4 -> S5     [isl     ]  7148 B  HANDOFF to S5 LOST
+                          eavesdropper: isl: no key
+ 10.650  ** P_T: no PREPOS-ACK; retransmitting identical PREPOS (seq 3)
+ 10.650     P_T -> S4     [radio   ]  3624 B  PREPOS for epoch 5 (retransmission, seq 3)
+                          receiver: acc: opened (access key, epoch 4); reads: PREPOS for epoch 5 (ct + sigma_T)
+                          eavesdropper: acc: no key
+ 10.654      S4 -> S5     [isl     ]  7148 B  HANDOFF to S5 LOST
+                          eavesdropper: isl: no key
+ 10.700       C -> P_T    [lan     ]   123 B  app data #26 (inner-encrypted)
+                          receiver: inner: no key; reads: clear: an inner-session packet
+ 10.701     P_T -> S4     [radio   ]   218 B  app data #26 in tunnel
+                          receiver: acc: opened (access key, epoch 4), tun: no key; reads: a tunnel packet (opaque here)
+                          eavesdropper: acc: no key
+ 10.705      S4 -> P_G    [feeder  ]   161 B  uplink tunnel packet (acc layer removed)
+                          receiver: tun: opened (tunnel key K_tun0), inner: no key; reads: tunnel data for context 2 (carries an inner packet)
+                          eavesdropper: tun: no key
+ 10.713     P_G -> S4     [feeder  ]    58 B  tunnel ACK
+                          receiver: tun: no key; reads: nothing
+                          eavesdropper: tun: no key
+ 10.713     P_G -> Server [internet]   123 B  inner packet forwarded to server
+                          receiver: inner: opened (inner session keys (client<->server)); reads: application data: "telemetry #26: lat 12.97 lon 77.59 batt 81%"
+                          eavesdropper: inner: no key; sees clear: an inner-session packet
+ 10.721      S4 -> P_T    [radio   ]   115 B  downlink tunnel packet
+                          receiver: acc: opened (access key, epoch 4), tun: opened (tunnel key K_tun0); reads: tunnel ACK for packet 76
+                          eavesdropper: acc: no key
+ 10.733  Server -> P_G    [internet]    87 B  app reply #26 (inner-encrypted)
+                          receiver: inner: no key; reads: clear: an inner-session packet
+                          eavesdropper: inner: no key; sees clear: an inner-session packet
+ 10.753     P_G -> S4     [feeder  ]   125 B  downlink tunnel packet
+                          receiver: tun: no key; reads: nothing
+                          eavesdropper: tun: no key
+ 10.761      S4 -> P_T    [radio   ]   182 B  downlink tunnel packet
+                          receiver: acc: opened (access key, epoch 4), tun: opened (tunnel key K_tun0), inner: no key; reads: tunnel data for context 2 (carries an inner packet)
+                          eavesdropper: acc: no key
+ 10.765     P_T -> C      [lan     ]    87 B  inner packet delivered to client
+                          receiver: inner: opened (inner session keys (client<->server)); reads: application data: "ack #26"
+ 10.800  ** P_T: PREPOS for epoch 5 still unacknowledged after 3 retransmissions; the key will be unusable at the boundary
+ 11.000  ** Handover S4 -> S5: the pre-positioned key was never acknowledged, so it is unusable
+ 11.000  ** Fallback step 2: reactive rekey with S5 through the previous satellite S4
+ 11.000     P_T -> S5     [radio   ]  3704 B  REACTIVE to S5 (via S4)
+                          receiver: -; reads: clear: Reactive
+                          eavesdropper: -; sees clear: Reactive
+ 11.004      S5 -> S4     [isl     ]  3719 B  REACT-REQ to S4 (previous node) LOST
+                          eavesdropper: isl: no key
+ 11.060     P_T -> S5     [radio   ]    52 B  CONFIRM_T (psid + MAC)
+                          receiver: -; reads: clear: ConfirmT
+                          eavesdropper: -; sees clear: ConfirmT
+ 11.100       C -> P_T    [lan     ]   123 B  app data #27 (inner-encrypted)
+                          receiver: inner: no key; reads: clear: an inner-session packet
+ 11.110     P_T -> S5     [radio   ]    52 B  CONFIRM_T (psid + MAC)
+                          receiver: -; reads: clear: ConfirmT
+                          eavesdropper: -; sees clear: ConfirmT
+ 11.160     P_T -> S5     [radio   ]    52 B  CONFIRM_T (psid + MAC)
+                          receiver: -; reads: clear: ConfirmT
+                          eavesdropper: -; sees clear: ConfirmT
+ 11.350  ** Fallback step 3: S4 cannot be reached; re-bootstrap the access layer with S5 through P_G (r = 1)
+ 11.350     P_T -> S5     [radio   ]  3708 B  REACTIVE to S5 (re-bootstrap, r = 1)
+                          receiver: -; reads: clear: Reactive
+                          eavesdropper: -; sees clear: Reactive
+ 11.351  ** P_T: no tunnel ACK for packet 78; retransmitting locally (delegated cap 'rtx'). The inner bytes are resent unchanged; P_T cannot read them
+ 11.354      S5 -> P_G    [feeder  ]  3724 B  REACT-REQ to P_G (previous node)
+                          receiver: isl: opened (ISL/feeder link key (SDLS)); reads: REACT-REQ
+                          eavesdropper: isl: no key
+ 11.362     P_G -> S5     [feeder  ]  7153 B  HANDOFF to S5 (access layer, RE-BOOTSTRAP, r = 1)
+                          receiver: isl: opened (ISL/feeder link key (SDLS)); reads: HANDOFF for terminal 545967dc, epoch 5, token caps []
+                          eavesdropper: isl: no key
+ 11.370      S5 -> P_G    [feeder  ]   168 B  HANDOFF-ACK
+                          receiver: isl: opened (ISL/feeder link key (SDLS)); reads: HANDOFF-ACK
+                          eavesdropper: isl: no key
+ 11.410     P_T -> S5     [radio   ]    52 B  CONFIRM_T (psid + MAC)
+                          receiver: -; reads: clear: ConfirmT
+                          eavesdropper: -; sees clear: ConfirmT
+ 11.414      S5 -> P_T    [radio   ]    52 B  CONFIRM_S (key confirmed)
+                          receiver: -; reads: clear: ConfirmS
+                          eavesdropper: -; sees clear: ConfirmS
+ 11.414      S5 -> P_G    [feeder  ]    56 B  route update: terminal now served here
+                          receiver: isl: opened (ISL/feeder link key (SDLS)); reads: ROUTE
+                          eavesdropper: isl: no key
+ 11.418  ** P_T: access-layer epoch 5 active with S5
+ 11.418     P_T -> S5     [radio   ]   218 B  app data #27 in tunnel (was queued during handover)
+                          receiver: acc: opened (access key, epoch 5), tun: no key; reads: a tunnel packet (opaque here)
+                          eavesdropper: acc: no key
+ 11.418     P_T -> S5     [radio   ]   218 B  local retransmission (cap rtx) in tunnel (was queued during handover)
+                          receiver: acc: opened (access key, epoch 5), tun: no key; reads: a tunnel packet (opaque here)
+                          eavesdropper: acc: no key
+ 11.422      S5 -> P_G    [feeder  ]   161 B  uplink tunnel packet (acc layer removed)
+                          receiver: tun: opened (tunnel key K_tun0), inner: no key; reads: tunnel data for context 2 (carries an inner packet)
+                          eavesdropper: tun: no key
+ 11.422      S5 -> P_G    [feeder  ]   161 B  uplink tunnel packet (acc layer removed)
+                          receiver: tun: opened (tunnel key K_tun0), inner: no key; reads: tunnel data for context 2 (carries an inner packet)
+                          eavesdropper: tun: no key
+ 11.430     P_G -> S5     [feeder  ]    58 B  tunnel ACK
+                          receiver: tun: no key; reads: nothing
+                          eavesdropper: tun: no key
+ 11.430     P_G -> Server [internet]   123 B  inner packet forwarded to server
+                          receiver: inner: opened (inner session keys (client<->server)); reads: application data: "telemetry #27: lat 12.97 lon 77.59 batt 81%"
+                          eavesdropper: inner: no key; sees clear: an inner-session packet
+ 11.430     P_G -> S5     [feeder  ]    58 B  tunnel ACK
+                          receiver: tun: no key; reads: nothing
+                          eavesdropper: tun: no key
+ 11.430     P_G -> Server [internet]   123 B  inner packet forwarded to server
+                          receiver: inner: opened (inner session keys (client<->server)); reads: application data: "telemetry #27: lat 12.97 lon 77.59 batt 81%"
+                          eavesdropper: inner: no key; sees clear: an inner-session packet
+ 11.438      S5 -> P_T    [radio   ]   115 B  downlink tunnel packet
+                          receiver: acc: opened (access key, epoch 5), tun: opened (tunnel key K_tun0); reads: tunnel ACK for packet 78
+                          eavesdropper: acc: no key
+ 11.438      S5 -> P_T    [radio   ]   115 B  downlink tunnel packet
+                          receiver: acc: opened (access key, epoch 5), tun: opened (tunnel key K_tun0); reads: tunnel ACK for packet 79
+                          eavesdropper: acc: no key
+ 11.450  ** Server: duplicate of app data #27 (a local retransmission raced the original) discarded by the inner session
+ 11.450  Server -> P_G    [internet]    87 B  app reply #27 (inner-encrypted)
+                          receiver: inner: no key; reads: clear: an inner-session packet
+                          eavesdropper: inner: no key; sees clear: an inner-session packet
+ 11.470     P_G -> S5     [feeder  ]   125 B  downlink tunnel packet
+                          receiver: tun: no key; reads: nothing
+                          eavesdropper: tun: no key
+ 11.478      S5 -> P_T    [radio   ]   182 B  downlink tunnel packet
+                          receiver: acc: opened (access key, epoch 5), tun: opened (tunnel key K_tun0), inner: no key; reads: tunnel data for context 2 (carries an inner packet)
+                          eavesdropper: acc: no key
+ 11.482     P_T -> C      [lan     ]    87 B  inner packet delivered to client
+                          receiver: inner: opened (inner session keys (client<->server)); reads: application data: "ack #27"
+ 11.500       C -> P_T    [lan     ]   123 B  app data #28 (inner-encrypted)
+                          receiver: inner: no key; reads: clear: an inner-session packet
+ 11.501     P_T -> S5     [radio   ]   218 B  app data #28 in tunnel
+                          receiver: acc: opened (access key, epoch 5), tun: no key; reads: a tunnel packet (opaque here)
+                          eavesdropper: acc: no key
+ 11.505      S5 -> P_G    [feeder  ]   161 B  uplink tunnel packet (acc layer removed)
+                          receiver: tun: opened (tunnel key K_tun0), inner: no key; reads: tunnel data for context 2 (carries an inner packet)
+                          eavesdropper: tun: no key
+ 11.513     P_G -> S5     [feeder  ]    58 B  tunnel ACK
+                          receiver: tun: no key; reads: nothing
+                          eavesdropper: tun: no key
+ 11.513     P_G -> Server [internet]   123 B  inner packet forwarded to server
+                          receiver: inner: opened (inner session keys (client<->server)); reads: application data: "telemetry #28: lat 12.97 lon 77.59 batt 81%"
+                          eavesdropper: inner: no key; sees clear: an inner-session packet
+ 11.520  ** S0 keeps 1 key(s) it once held (access key, epoch 0) and tries all of them on an overheard epoch-5 uplink packet: all fail
+ 11.520  ** S1 keeps 1 key(s) it once held (access key, epoch 1) and tries all of them on an overheard epoch-5 uplink packet: all fail
+ 11.520  ** S2 keeps 1 key(s) it once held (access key, epoch 2) and tries all of them on an overheard epoch-5 uplink packet: all fail
+ 11.520  ** S3 keeps 1 key(s) it once held (prepared key for epoch 3) and tries all of them on an overheard epoch-5 uplink packet: all fail
+ 11.520  ** S4 keeps 1 key(s) it once held (access key, epoch 4) and tries all of them on an overheard epoch-5 uplink packet: all fail
+ 11.520  ** S* keeps 1 key(s) it once held (access key, epoch 3) and tries all of them on an overheard epoch-5 uplink packet: all fail
+ 11.521      S5 -> P_T    [radio   ]   115 B  downlink tunnel packet
+                          receiver: acc: opened (access key, epoch 5), tun: opened (tunnel key K_tun0); reads: tunnel ACK for packet 82
+                          eavesdropper: acc: no key
+ 11.533  Server -> P_G    [internet]    87 B  app reply #28 (inner-encrypted)
+                          receiver: inner: no key; reads: clear: an inner-session packet
+                          eavesdropper: inner: no key; sees clear: an inner-session packet
+ 11.553     P_G -> S5     [feeder  ]   125 B  downlink tunnel packet
+                          receiver: tun: no key; reads: nothing
+                          eavesdropper: tun: no key
+ 11.561      S5 -> P_T    [radio   ]   182 B  downlink tunnel packet
+                          receiver: acc: opened (access key, epoch 5), tun: opened (tunnel key K_tun0), inner: no key; reads: tunnel data for context 2 (carries an inner packet)
+                          eavesdropper: acc: no key
+ 11.565     P_T -> C      [lan     ]    87 B  inner packet delivered to client
+                          receiver: inner: opened (inner session keys (client<->server)); reads: application data: "ack #28"
+ 11.900       C -> P_T    [lan     ]   123 B  app data #29 (inner-encrypted)
+                          receiver: inner: no key; reads: clear: an inner-session packet
+ 11.901     P_T -> S5     [radio   ]   218 B  app data #29 in tunnel
+                          receiver: acc: opened (access key, epoch 5), tun: no key; reads: a tunnel packet (opaque here)
+                          eavesdropper: acc: no key
+ 11.905      S5 -> P_G    [feeder  ]   161 B  uplink tunnel packet (acc layer removed)
+                          receiver: tun: opened (tunnel key K_tun0), inner: no key; reads: tunnel data for context 2 (carries an inner packet)
+                          eavesdropper: tun: no key
+ 11.913     P_G -> S5     [feeder  ]    58 B  tunnel ACK
+                          receiver: tun: no key; reads: nothing
+                          eavesdropper: tun: no key
+ 11.913     P_G -> Server [internet]   123 B  inner packet forwarded to server
+                          receiver: inner: opened (inner session keys (client<->server)); reads: application data: "telemetry #29: lat 12.97 lon 77.59 batt 81%"
+                          eavesdropper: inner: no key; sees clear: an inner-session packet
+ 11.921      S5 -> P_T    [radio   ]   115 B  downlink tunnel packet
+                          receiver: acc: opened (access key, epoch 5), tun: opened (tunnel key K_tun0); reads: tunnel ACK for packet 85
+                          eavesdropper: acc: no key
+ 11.933  Server -> P_G    [internet]    87 B  app reply #29 (inner-encrypted)
+                          receiver: inner: no key; reads: clear: an inner-session packet
+                          eavesdropper: inner: no key; sees clear: an inner-session packet
+ 11.953     P_G -> S5     [feeder  ]   125 B  downlink tunnel packet
+                          receiver: tun: no key; reads: nothing
+                          eavesdropper: tun: no key
+ 11.961      S5 -> P_T    [radio   ]   182 B  downlink tunnel packet
+                          receiver: acc: opened (access key, epoch 5), tun: opened (tunnel key K_tun0), inner: no key; reads: tunnel data for context 2 (carries an inner packet)
+                          eavesdropper: acc: no key
+ 11.965     P_T -> C      [lan     ]    87 B  inner packet delivered to client
+                          receiver: inner: opened (inner session keys (client<->server)); reads: application data: "ack #29"
+ 12.300       C -> P_T    [lan     ]   123 B  app data #30 (inner-encrypted)
+                          receiver: inner: no key; reads: clear: an inner-session packet
+ 12.301     P_T -> S5     [radio   ]   218 B  app data #30 in tunnel
+                          receiver: acc: opened (access key, epoch 5), tun: no key; reads: a tunnel packet (opaque here)
+                          eavesdropper: acc: no key
+ 12.305      S5 -> P_G    [feeder  ]   161 B  uplink tunnel packet (acc layer removed)
+                          receiver: tun: opened (tunnel key K_tun0), inner: no key; reads: tunnel data for context 2 (carries an inner packet)
+                          eavesdropper: tun: no key
+ 12.313     P_G -> S5     [feeder  ]    58 B  tunnel ACK
+                          receiver: tun: no key; reads: nothing
+                          eavesdropper: tun: no key
+ 12.313     P_G -> Server [internet]   123 B  inner packet forwarded to server
+                          receiver: inner: opened (inner session keys (client<->server)); reads: application data: "telemetry #30: lat 12.97 lon 77.59 batt 81%"
+                          eavesdropper: inner: no key; sees clear: an inner-session packet
+ 12.321      S5 -> P_T    [radio   ]   115 B  downlink tunnel packet
+                          receiver: acc: opened (access key, epoch 5), tun: opened (tunnel key K_tun0); reads: tunnel ACK for packet 87
+                          eavesdropper: acc: no key
+ 12.333  Server -> P_G    [internet]    87 B  app reply #30 (inner-encrypted)
+                          receiver: inner: no key; reads: clear: an inner-session packet
+                          eavesdropper: inner: no key; sees clear: an inner-session packet
+ 12.353     P_G -> S5     [feeder  ]   125 B  downlink tunnel packet
+                          receiver: tun: no key; reads: nothing
+                          eavesdropper: tun: no key
+ 12.361      S5 -> P_T    [radio   ]   182 B  downlink tunnel packet
+                          receiver: acc: opened (access key, epoch 5), tun: opened (tunnel key K_tun0), inner: no key; reads: tunnel data for context 2 (carries an inner packet)
+                          eavesdropper: acc: no key
+ 12.365     P_T -> C      [lan     ]    87 B  inner packet delivered to client
+                          receiver: inner: opened (inner session keys (client<->server)); reads: application data: "ack #30"
+ 12.700       C -> P_T    [lan     ]   123 B  app data #31 (inner-encrypted)
+                          receiver: inner: no key; reads: clear: an inner-session packet
+ 12.701     P_T -> S5     [radio   ]   218 B  app data #31 in tunnel
+                          receiver: acc: opened (access key, epoch 5), tun: no key; reads: a tunnel packet (opaque here)
+                          eavesdropper: acc: no key
+ 12.705      S5 -> P_G    [feeder  ]   161 B  uplink tunnel packet (acc layer removed)
+                          receiver: tun: opened (tunnel key K_tun0), inner: no key; reads: tunnel data for context 2 (carries an inner packet)
+                          eavesdropper: tun: no key
+ 12.713     P_G -> S5     [feeder  ]    58 B  tunnel ACK
+                          receiver: tun: no key; reads: nothing
+                          eavesdropper: tun: no key
+ 12.713     P_G -> Server [internet]   123 B  inner packet forwarded to server
+                          receiver: inner: opened (inner session keys (client<->server)); reads: application data: "telemetry #31: lat 12.97 lon 77.59 batt 81%"
+                          eavesdropper: inner: no key; sees clear: an inner-session packet
+ 12.721      S5 -> P_T    [radio   ]   115 B  downlink tunnel packet
+                          receiver: acc: opened (access key, epoch 5), tun: opened (tunnel key K_tun0); reads: tunnel ACK for packet 89
+                          eavesdropper: acc: no key
+ 12.733  Server -> P_G    [internet]    87 B  app reply #31 (inner-encrypted)
+                          receiver: inner: no key; reads: clear: an inner-session packet
+                          eavesdropper: inner: no key; sees clear: an inner-session packet
+ 12.753     P_G -> S5     [feeder  ]   125 B  downlink tunnel packet
+                          receiver: tun: no key; reads: nothing
+                          eavesdropper: tun: no key
+ 12.761      S5 -> P_T    [radio   ]   182 B  downlink tunnel packet
+                          receiver: acc: opened (access key, epoch 5), tun: opened (tunnel key K_tun0), inner: no key; reads: tunnel data for context 2 (carries an inner packet)
+                          eavesdropper: acc: no key
+ 12.765     P_T -> C      [lan     ]    87 B  inner packet delivered to client
+                          receiver: inner: opened (inner session keys (client<->server)); reads: application data: "ack #31"
+
+SUMMARY {"packets": 414, "lost": 7, "app_sent": 31, "app_delivered_to_server": 31, "replies_delivered_to_client": 31, "local_retransmissions": 2, "acc_epochs_activated": 6, "sensitive_values_in_clear_off_lan": [], "eavesdropper_opened_any_layer": false}

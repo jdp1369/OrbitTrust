@@ -1,0 +1,30 @@
+Phase 1 (reference encoding, 4-byte length prefixes)
+------------------------------------------------------------
+  PDK flight 1 (T->G)                      2404 B
+  PDK flight 2 (G->T)                      2284 B
+  Finished                                   27 B
+  full flight 1 (T->G)                     1253 B
+  full flight 2 (G->T, with Cert_G)        7101 B
+  full flight 3 (T->G)                     1157 B
+  full flight 4 (G->T)                     1133 B
+  Retry                                      29 B
+
+Phase 3 / 5 (Section 6.2 wire formats) vs spec Section 6.1
+------------------------------------------------------------
+  PREPOS                                   3535 B   spec  3572 B  (-37)
+  HANDOFF                                 12417 B   spec  3980 B  (+8437)
+  PREPOS-ACK                                 59 B   spec    48 B  (+11)
+  HANDOFF tun, 1 client, cert inline (v0.5)  12417 B
+  HANDOFF tun, per client with cert by reference (v0.5)   3493 B
+  HANDOFF tun, 0 clients (v0.5)            3637 B
+  HANDOFF acc with SD_T (v0.5)             7006 B
+  SD_T                                     3382 B
+  CONFIRM overhead                           24 B   spec    24 B  (+0)
+  DELEGATE                                 3486 B   spec  3500 B  (-14)
+  REACTIVE                                 3673 B   spec  3600 B  (+73)
+  Token (TLV)                               140 B
+
+PQ operations per handover (all parties together)
+------------------------------------------------------------
+  proactive  kem_keygen=0, encaps=1, decaps=1, sign=1, verify=1
+  reactive   kem_keygen=0, encaps=1, decaps=1, sign=1, verify=2
