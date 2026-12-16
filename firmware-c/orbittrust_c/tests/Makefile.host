@@ -1,0 +1,21 @@
+# Host build: PQClean "clean" ML-KEM/ML-DSA from the pqm4 tree + the OrbitTrust C core.
+PQM4 ?= ../third_party/pqm4
+PQC   = $(PQM4)/mupq/pqclean
+CC   ?= cc
+CFLAGS = -O2 -g -Wall -Wextra -Wno-unused-parameter -std=c11 -DOT_PQ_PQCLEAN \
+         -Iinclude -Isrc -Igen -I$(PQC)/common
+SRC  = src/ot_sym.c src/ot_x25519.c src/ot_proto.c src/ot_pq.c src/ot_handover.c src/ot_selftest.c src/ot_bench.c \
+       tests/host_platform.c tests/host_main.c \
+       $(PQC)/common/fips202.c $(PQC)/common/sha2.c $(PQC)/common/aes.c \
+       $(wildcard $(PQC)/crypto_kem/ml-kem-768/clean/*.c) \
+       $(wildcard $(PQC)/crypto_sign/ml-dsa-44/clean/*.c)
+D65  = $(wildcard $(PQC)/crypto_sign/ml-dsa-65/clean/*.c)
+
+build/host_selftest: $(SRC) $(D65) gen/ot_vectors.h
+	@mkdir -p build build/d65
+	# ML-DSA-44 and -65 share file names; compile -65 separately to keep include paths apart
+	for f in $(D65); do $(CC) $(CFLAGS) -I$(PQC)/crypto_sign/ml-dsa-65/clean -c $$f -o build/d65/$$(basename $$f .c).o || exit 1; done
+	$(CC) $(CFLAGS) -I$(PQC)/crypto_kem/ml-kem-768/clean -I$(PQC)/crypto_sign/ml-dsa-44/clean $(SRC) build/d65/*.o -o $@
+
+clean:
+	rm -rf build

@@ -1,0 +1,99 @@
+BOOT ot-h755-1.1-smps400 idcode=20036450 uid=3634373634335108003a0035 sysclk=64000000 d2clk=64000000 rng=1 supply_smps_vos1=0
+
+===== pass 64MHz =====
+CM4: STM32H755 CM4 @ 64000000 Hz, ART on  SELFTEST 40/40 OK
+CM7: STM32H755 CM7 @ 64000000 Hz, flash 2 WS, I/D-cache on  SELFTEST 40/40 OK
+operation                                   CM7 cyc       ms   stack |    CM4 cyc       ms   stack   (signing rows: mean cycles)
+ML-KEM-768 KeyGen                            474007     7.41    5396 |     952954    14.89    5396
+ML-KEM-768 Encaps                            479721     7.50    6468 |     967588    15.12    6468
+ML-KEM-768 Decaps                            519098     8.11    6444 |    1001788    15.65    6452
+ML-KEM-768 Decaps (invalid ct)               519109     8.11    6444 |    1001797    15.65    6452
+ML-DSA-44 KeyGen                            1038272    16.22   38304 |    2040258    31.88   38296
+ML-DSA-44 Sign (PREPOS m)                   2973908    46.47   44824 |    5438319    84.97   44824
+ML-DSA-44 Verify                            1138514    17.79    8896 |    2249683    35.15    8896
+ML-DSA-65 Sign                              4528881    70.76   68880 |    8363533   130.68   68888
+ML-DSA-65 Verify                            1801702    28.15    9872 |    3569933    55.78    9872
+Terminal PREPOS (Encaps+Sign+KDF)           3605709    56.34   44984 |    7080900   110.64   44984
+Node accept (Verify+Decaps+KDF)             2160372    33.76    9048 |    4339409    67.80    9048
+Node Decaps incl. R6 dk tag                  733128    11.46    6556 |    1460664    22.82    6564
+SD_T verify (ML-DSA-65)                     1802421    28.16    9928 |    3604935    56.33    9928
+Boot: PUF seed -> key pairs                 1663901    26.00   38304 |    3303264    51.61   38296
+Fuzzy extractor Rep (n=31)                   129919     2.03    1716 |     363872     5.69    1716
+Phase 1 symmetric schedule                  1329877    20.78    2244 |    2919268    45.61    2244
+Phase 5 symmetric schedule                   440803     6.89    2236 |     965984    15.09    2236
+CONFIRM check                                 30104     0.47    1292 |      65782     1.03    1292
+TokSet digest (3 tokens)                      57492     0.90     844 |     125421     1.96     844
+SHA3-256 dk tag (2400 B)                     139874     2.19     304 |     303567     4.74     304
+X25519 (portable C)                        15796379   246.82    2400 |   35470094   554.22    2400
+AES-256-GCM seal 1200 B                      282412     4.41    1176 |     434645     6.79    1136
+AES-256-GCM open 1200 B                      282492     4.41    1208 |     434785     6.79    1168
+SHA-384 1 KiB                                 58677     0.92     580 |     127454     1.99     580
+HKDF-SHA-384 48 B                             59975     0.94    1620 |     131351     2.05    1612
+cross-core handover: 20/20 rounds OK (K_e+1 equal, both CONFIRMs verified)
+  CM4 terminal PREPOS  med 6609215 cyc = 103.27 ms
+  CM7 node accept      med 2195731 cyc = 34.31 ms
+  CM4 full round       med 8980632 cyc = 140.32 ms
+
+===== pass 400MHz =====
+CM4: STM32H755 CM4 @ 200000000 Hz, ART on  SELFTEST 40/40 OK
+CM7: STM32H755 CM7 @ 400000000 Hz, flash 2 WS, I/D-cache on  SELFTEST 40/40 OK
+operation                                   CM7 cyc       ms   stack |    CM4 cyc       ms   stack   (signing rows: mean cycles)
+ML-KEM-768 KeyGen                            478402     1.20    5396 |     952787     4.76    5396
+ML-KEM-768 Encaps                            484114     1.21    6468 |     967389     4.84    6468
+ML-KEM-768 Decaps                            524604     1.31    6444 |    1001589     5.01    6452
+ML-KEM-768 Decaps (invalid ct)               524648     1.31    6444 |    1001598     5.01    6452
+ML-DSA-44 KeyGen                            1042289     2.61   38304 |    2040258    10.20   38296
+ML-DSA-44 Sign (PREPOS m)                   2864631     7.16   44824 |    5332532    26.66   44824
+ML-DSA-44 Verify                            1142265     2.86    8896 |    2249106    11.25    8896
+ML-DSA-65 Sign                              4727207    11.82   68880 |    7652798    38.26   68888
+ML-DSA-65 Verify                            1807725     4.52    9872 |    3569164    17.85    9872
+Terminal PREPOS (Encaps+Sign+KDF)           3782203     9.46   44984 |    7126192    35.63   44984
+Node accept (Verify+Decaps+KDF)             2177814     5.44    9048 |    4339420    21.70    9048
+Node Decaps incl. R6 dk tag                  741992     1.85    6556 |    1460664     7.30    6564
+SD_T verify (ML-DSA-65)                     1808561     4.52    9928 |    3604935    18.02    9928
+Boot: PUF seed -> key pairs                 1676855     4.19   38304 |    3303264    16.52   38296
+Fuzzy extractor Rep (n=31)                   130116     0.33    1716 |     363872     1.82    1716
+Phase 1 symmetric schedule                  1331376     3.33    2244 |    2919268    14.60    2244
+Phase 5 symmetric schedule                   442383     1.11    2236 |     965984     4.83    2236
+CONFIRM check                                 30284     0.08    1292 |      65782     0.33    1292
+TokSet digest (3 tokens)                      57727     0.14     844 |     125421     0.63     844
+SHA3-256 dk tag (2400 B)                     140041     0.35     304 |     303567     1.52     304
+X25519 (portable C)                        15819420    39.55    2400 |   35470094   177.35    2400
+AES-256-GCM seal 1200 B                      282469     0.71    1176 |     434645     2.17    1136
+AES-256-GCM open 1200 B                      282549     0.71    1208 |     434785     2.17    1168
+SHA-384 1 KiB                                 58710     0.15     580 |     127454     0.64     580
+HKDF-SHA-384 48 B                             60271     0.15    1620 |     131351     0.66    1612
+cross-core handover: 20/20 rounds OK (K_e+1 equal, both CONFIRMs verified)
+  CM4 terminal PREPOS  med 5156765 cyc = 25.78 ms
+  CM7 node accept      med 2232099 cyc = 5.58 ms
+  CM4 full round       med 6414775 cyc = 32.07 ms
+
+ALL_DONE cm7_fail=0 cm4_fail=0
+
+% pass 64MHz: cycles (median; mean for signing); columns: H755 CM4, H755 CM7
+ML-KEM-768 KeyGen & 953k & 474k \\
+ML-KEM-768 Encaps & 968k & 480k \\
+ML-KEM-768 Decaps & 1,002k & 519k \\
+ML-DSA-44 Sign (PREPOS m) & 5,438k & 2,974k \\
+ML-DSA-44 Verify & 2,250k & 1,139k \\
+ML-DSA-65 Verify & 3,570k & 1,802k \\
+Terminal PREPOS (Encaps+Sign+KDF) & 7,081k & 3,606k \\
+Node accept (Verify+Decaps+KDF) & 4,339k & 2,160k \\
+Node Decaps incl. R6 dk tag & 1,461k & 733k \\
+SD_T verify (ML-DSA-65) & 3,605k & 1,802k \\
+Boot: PUF seed -> key pairs & 3,303k & 1,664k \\
+
+% pass 400MHz: cycles (median; mean for signing); columns: H755 CM4, H755 CM7
+ML-KEM-768 KeyGen & 953k & 478k \\
+ML-KEM-768 Encaps & 967k & 484k \\
+ML-KEM-768 Decaps & 1,002k & 525k \\
+ML-DSA-44 Sign (PREPOS m) & 5,333k & 2,865k \\
+ML-DSA-44 Verify & 2,249k & 1,142k \\
+ML-DSA-65 Verify & 3,569k & 1,808k \\
+Terminal PREPOS (Encaps+Sign+KDF) & 7,126k & 3,782k \\
+Node accept (Verify+Decaps+KDF) & 4,339k & 2,178k \\
+Node Decaps incl. R6 dk tag & 1,461k & 742k \\
+SD_T verify (ML-DSA-65) & 3,605k & 1,809k \\
+Boot: PUF seed -> key pairs & 3,303k & 1,677k \\
+
+wrote data/h755_run_smps400.json

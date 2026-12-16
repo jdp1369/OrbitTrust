@@ -1,0 +1,141 @@
+# QEMU run of the same code (cycle counts NOT meaningful; format and correctness only)
+CM7|# OrbitTrust v0.5 self-test on QEMU mps2-an500 (Cortex-M7, pqm4 m4f code)
+CM7|KAT sha384                       PASS
+CM7|KAT lp_cat                       PASS
+CM7|KAT hkdf_sha384 L48/L88/L8       PASS
+CM7|KAT hmac_sha384_trunc16          PASS
+CM7|KAT aes256gcm seal/open/reject   PASS
+CM7|KAT x25519 RFC7748               PASS
+CM7|KAT mlkem768 keygen(d||z)        PASS
+CM7|KAT mlkem768 encaps(m)           PASS
+CM7|KAT mlkem768 decaps + implicit rej PASS
+CM7|KAT mldsa44 keygen(xi)           PASS
+CM7|KAT mldsa44 sign(det)            PASS
+CM7|KAT mldsa44 verify/reject        PASS
+CM7|KAT mldsa65 keygen(xi)           PASS
+CM7|KAT mldsa65 sign(det)            PASS
+CM7|KAT mldsa65 verify               PASS
+CM7|KAT device seeds xi,d||z         PASS
+CM7|KAT device keys pk_T, ek_T       PASS
+CM7|KAT fuzzy extractor Rep (n=31)   PASS
+CM7|KAT phase1 K0                    PASS
+CM7|KAT phase1 fk, Fin_T, Fin_G      PASS
+CM7|KAT phase1 K_tun0, sid           PASS
+CM7|KAT p5 tun chain c_e             PASS
+CM7|KAT p5 tun K_{e+1}, psid         PASS
+CM7|KAT p5 tun fk, tr, CONF_T/S      PASS
+CM7|KAT p5 tun traffic keys          PASS
+CM7|KAT p5 tun prepos m [boot r=1]   PASS
+CM7|KAT p5 tun k_r, boot chain, key upd PASS
+CM7|KAT p5 acc chain c_e             PASS
+CM7|KAT p5 acc K_{e+1}, psid         PASS
+CM7|KAT p5 acc fk, tr, CONF_T/S      PASS
+CM7|KAT p5 acc traffic keys          PASS
+CM7|KAT p5 acc prepos m [boot r=1]   PASS
+CM7|KAT p5 acc k_r, boot chain, key upd PASS
+CM7|KAT token v2 decode/encode/H     PASS
+CM7|KAT TokSet digest (+order, empty) PASS
+CM7|KAT SD parse/tbs/H(SD)           PASS
+CM7|KAT SD ML-DSA-65 verify/expiry/tamper PASS
+CM7|KAT handover tun: K agree + CONFIRM PASS
+CM7|KAT handover acc boot r + rejects PASS
+CM7|KAT R6 dk tag / repair / fail-closed PASS
+CM7|SELFTEST 40/40 OK
+CM7|# bench on QEMU mps2-an500 (Cortex-M7, pqm4 m4f code), core clock 25000000 Hz, 3 iterations (PQ: x1 for sign)
+CM7|BENCH sha384_1KiB        n=3 min=1091 med=1122 max=2439 stack=552
+CM7|BENCH sha3_256_dk_tag    n=3 min=2063 med=2168 max=2738 stack=304
+CM7|BENCH hkdf_sha384_48     n=3 min=1162 med=1167 max=1451 stack=1640
+CM7|BENCH gcm_seal_1200B     n=3 min=4021 med=4069 max=4997 stack=832
+CM7|BENCH gcm_open_1200B     n=3 min=3886 med=4122 max=4823 stack=864
+CM7|BENCH x25519             n=3 min=240799 med=241540 max=245838 stack=2404
+CM7|BENCH mlkem768_keygen    n=3 min=6864 med=7313 max=7410 stack=5396
+CM7|BENCH mlkem768_encaps    n=3 min=7977 med=8809 max=8885 stack=6468
+CM7|BENCH mlkem768_decaps    n=3 min=7859 med=8114 max=8163 stack=6444
+CM7|BENCH mlkem768_decaps_rej n=3 min=7556 med=8090 max=10280 stack=6444
+CM7|BENCH mldsa44_keygen     n=3 min=14141 med=14326 max=16210 stack=38304
+CM7|BENCH mldsa44_sign_1300B n=3 min=41961 med=46814 max=156584 stack=44824
+CM7|BENCH mldsa44_verify     n=3 min=14246 med=14549 max=15672 stack=8896
+CM7|BENCH mldsa65_sign       n=3 min=30705 med=53292 max=145673 stack=68880
+CM7|BENCH mldsa65_verify     n=3 min=23282 med=23937 max=25519 stack=9872
+CM7|BENCH device_keys_boot   n=3 min=23810 med=24366 max=24978 stack=38304
+CM7|BENCH fe_rep_n31         n=3 min=1899 med=2013 max=2320 stack=1736
+CM7|BENCH p1_sym_schedule    n=3 min=25162 med=25749 max=26340 stack=2264
+CM7|BENCH p5_sym_schedule    n=3 min=8324 med=8403 max=9455 stack=2256
+CM7|BENCH sd_verify          n=3 min=23364 med=24017 max=24054 stack=9928
+CM7|BENCH tokset_digest_3    n=3 min=1078 med=1089 max=1530 stack=816
+CM7|BENCH term_prepos        n=3 min=32721 med=46875 max=116530 stack=44984
+CM7|BENCH node_accept        n=3 min=30644 med=30672 max=31944 stack=9048
+CM7|BENCH node_ks_decaps     n=3 min=10577 med=11051 max=11674 stack=6556
+CM7|BENCH confirm_check      n=3 min=558 med=567 max=950 stack=1296
+CM7|BENCH_DONE
+CM7|#OK
+CM4|# OrbitTrust v0.5 self-test on QEMU mps2-an386 (Cortex-M4, pqm4 m4f code)
+CM4|KAT sha384                       PASS
+CM4|KAT lp_cat                       PASS
+CM4|KAT hkdf_sha384 L48/L88/L8       PASS
+CM4|KAT hmac_sha384_trunc16          PASS
+CM4|KAT aes256gcm seal/open/reject   PASS
+CM4|KAT x25519 RFC7748               PASS
+CM4|KAT mlkem768 keygen(d||z)        PASS
+CM4|KAT mlkem768 encaps(m)           PASS
+CM4|KAT mlkem768 decaps + implicit rej PASS
+CM4|KAT mldsa44 keygen(xi)           PASS
+CM4|KAT mldsa44 sign(det)            PASS
+CM4|KAT mldsa44 verify/reject        PASS
+CM4|KAT mldsa65 keygen(xi)           PASS
+CM4|KAT mldsa65 sign(det)            PASS
+CM4|KAT mldsa65 verify               PASS
+CM4|KAT device seeds xi,d||z         PASS
+CM4|KAT device keys pk_T, ek_T       PASS
+CM4|KAT fuzzy extractor Rep (n=31)   PASS
+CM4|KAT phase1 K0                    PASS
+CM4|KAT phase1 fk, Fin_T, Fin_G      PASS
+CM4|KAT phase1 K_tun0, sid           PASS
+CM4|KAT p5 tun chain c_e             PASS
+CM4|KAT p5 tun K_{e+1}, psid         PASS
+CM4|KAT p5 tun fk, tr, CONF_T/S      PASS
+CM4|KAT p5 tun traffic keys          PASS
+CM4|KAT p5 tun prepos m [boot r=1]   PASS
+CM4|KAT p5 tun k_r, boot chain, key upd PASS
+CM4|KAT p5 acc chain c_e             PASS
+CM4|KAT p5 acc K_{e+1}, psid         PASS
+CM4|KAT p5 acc fk, tr, CONF_T/S      PASS
+CM4|KAT p5 acc traffic keys          PASS
+CM4|KAT p5 acc prepos m [boot r=1]   PASS
+CM4|KAT p5 acc k_r, boot chain, key upd PASS
+CM4|KAT token v2 decode/encode/H     PASS
+CM4|KAT TokSet digest (+order, empty) PASS
+CM4|KAT SD parse/tbs/H(SD)           PASS
+CM4|KAT SD ML-DSA-65 verify/expiry/tamper PASS
+CM4|KAT handover tun: K agree + CONFIRM PASS
+CM4|KAT handover acc boot r + rejects PASS
+CM4|KAT R6 dk tag / repair / fail-closed PASS
+CM4|SELFTEST 40/40 OK
+CM4|# bench on QEMU mps2-an386 (Cortex-M4, pqm4 m4f code), core clock 25000000 Hz, 3 iterations (PQ: x1 for sign)
+CM4|BENCH sha384_1KiB        n=3 min=1059 med=1109 max=2170 stack=548
+CM4|BENCH sha3_256_dk_tag    n=3 min=1695 med=1986 max=2120 stack=304
+CM4|BENCH hkdf_sha384_48     n=3 min=1046 med=1321 max=1396 stack=1628
+CM4|BENCH gcm_seal_1200B     n=3 min=4033 med=4290 max=4349 stack=832
+CM4|BENCH gcm_open_1200B     n=3 min=4093 med=4099 max=4672 stack=864
+CM4|BENCH x25519             n=3 min=239167 med=240351 max=241229 stack=2404
+CM4|BENCH mlkem768_keygen    n=3 min=7165 med=7466 max=7807 stack=5396
+CM4|BENCH mlkem768_encaps    n=3 min=7147 med=7613 max=7801 stack=6468
+CM4|BENCH mlkem768_decaps    n=3 min=8000 med=8082 max=8925 stack=6452
+CM4|BENCH mlkem768_decaps_rej n=3 min=7870 med=8414 max=8491 stack=6452
+CM4|BENCH mldsa44_keygen     n=3 min=13053 med=13432 max=14542 stack=38296
+CM4|BENCH mldsa44_sign_1300B n=3 min=41029 med=45066 max=155027 stack=44824
+CM4|BENCH mldsa44_verify     n=3 min=14322 med=15359 max=15499 stack=8896
+CM4|BENCH mldsa65_sign       n=3 min=31056 med=47452 max=135158 stack=68888
+CM4|BENCH mldsa65_verify     n=3 min=22605 med=23236 max=23356 stack=9872
+CM4|BENCH device_keys_boot   n=3 min=23337 med=24203 max=24494 stack=38296
+CM4|BENCH fe_rep_n31         n=3 min=1988 med=2004 max=2476 stack=1732
+CM4|BENCH p1_sym_schedule    n=3 min=24241 med=24374 max=24724 stack=2260
+CM4|BENCH p5_sym_schedule    n=3 min=7831 med=8180 max=8656 stack=2252
+CM4|BENCH sd_verify          n=3 min=22635 med=23624 max=23850 stack=9928
+CM4|BENCH tokset_digest_3    n=3 min=1042 med=1455 max=1468 stack=812
+CM4|BENCH term_prepos        n=3 min=32315 med=47070 max=114913 stack=44984
+CM4|BENCH node_accept        n=3 min=31422 med=31443 max=31885 stack=9048
+CM4|BENCH node_ks_decaps     n=3 min=10956 med=11306 max=11521 stack=6564
+CM4|BENCH confirm_check      n=3 min=540 med=597 max=1524 stack=1292
+CM4|BENCH_DONE
+CM4|#OK

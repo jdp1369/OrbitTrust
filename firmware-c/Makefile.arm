@@ -1,0 +1,120 @@
+# Cross build of the OrbitTrust C core + pqm4 (ML-KEM-768 m4fspeed, ML-DSA-44/65 m4f) for Cortex-M4/M7.
+#   make -f Makefile.arm CORE=m4 qemu      -> build/m4/ot_qemu.elf  (mps2-an386)
+#   make -f Makefile.arm CORE=m7 qemu      -> build/m7/ot_qemu.elf  (mps2-an500)
+#   make -f Makefile.arm CORE=m7 libs      -> build/m7/libot.a + libotpq.a  (for STM32CubeIDE)
+CORE ?= m4
+TC   ?= $(CURDIR)/toolchain/xpack-arm-none-eabi-gcc-14.2.1-1.1/bin/arm-none-eabi-
+CC = $(TC)gcc
+AR = $(TC)ar
+LD = $(TC)ld
+OBJCOPY = $(TC)objcopy
+PQM4 = third_party/pqm4
+OTC  = orbittrust_c
+B    = build/$(CORE)
+
+ifeq ($(CORE),m7)
+ARCH = -mcpu=cortex-m7 -mthumb -mfloat-abi=hard -mfpu=fpv5-d16 -DOT_CORE_M7
+else
+ARCH = -mcpu=cortex-m4 -mthumb -mfloat-abi=hard -mfpu=fpv4-sp-d16 -DOT_CORE_M4
+endif
+OPT ?= -O3
+CFLAGS = $(ARCH) $(OPT) -g3 -std=gnu99 -ffunction-sections -fdata-sections -DPQM4 \
+         -I$(PQM4)/common -I$(PQM4)/mupq/common -Wall -Wno-unused-parameter
+
+# ---------------------------------------------------------------- PQ schemes, symbols renamed
+KEM_DIR = $(PQM4)/crypto_kem/ml-kem-768/m4fspeed
+D44_DIR = $(PQM4)/crypto_sign/ml-dsa-44/m4f
+D65_DIR = $(PQM4)/crypto_sign/ml-dsa-65/m4f
+srcs = $(wildcard $(1)/*.c) $(wildcard $(1)/*.S) $(wildcard $(1)/*.s)
+
+define SCHEME
+$(B)/pq_$(1).o: $(call srcs,$(2))
+	@mkdir -p $(B)/obj_$(1)
+	@for f in $$^; do $(CC) $(CFLAGS) -I$(2) -c $$$$f -o $(B)/obj_$(1)/$$$$(basename $$$$f).o || exit 1; done
+	$(LD) -r -o $(B)/pq_$(1)_full.o $(B)/obj_$(1)/*.o
+	$(OBJCOPY) $(foreach s,$(3),--keep-global-symbol=$(s)) $(B)/pq_$(1)_full.o $(B)/pq_$(1)_kept.o
+	$(OBJCOPY) $(foreach s,$(3),--redefine-sym $(s)=ot_pqm4_$(1)_$(4)$(s)) $(B)/pq_$(1)_kept.o $$@
+endef
+KEM_SYMS = crypto_kem_keypair crypto_kem_enc crypto_kem_dec
+DSA_SYMS = crypto_sign_keypair crypto_sign_signature_ctx crypto_sign_verify_ctx
+$(eval $(call SCHEME,mlkem768,$(KEM_DIR),$(KEM_SYMS),))
+$(eval $(call SCHEME,mldsa44,$(D44_DIR),$(DSA_SYMS),))
+$(eval $(call SCHEME,mldsa65,$(D65_DIR),$(DSA_SYMS),))
+
+# symmetric primitives from pqm4 (Keccak and AES in M4 assembly)
+SYM_SRC = $(PQM4)/mupq/common/fips202.c $(PQM4)/common/keccakf1600.S \
+          $(PQM4)/mupq/common/sha2.c $(PQM4)/common/crypto_hashblocks_sha512.c \
+          $(PQM4)/common/crypto_hashblocks_sha512_inner32.s \
+          $(PQM4)/common/aes.c $(PQM4)/common/aes-encrypt.S $(PQM4)/common/aes-keyschedule.S \
+          $(PQM4)/common/aes-publicinputs.c $(PQM4)/common/aes-publicinputs.S
+$(B)/libotpq.a: $(B)/pq_mlkem768.o $(B)/pq_mldsa44.o $(B)/pq_mldsa65.o $(SYM_SRC)
+	@mkdir -p $(B)/obj_sym
+	@for f in $(SYM_SRC); do $(CC) $(CFLAGS) -c $$f -o $(B)/obj_sym/$$(basename $$f).o || exit 1; done
+	rm -f $@ && $(AR) rcs $@ $(B)/pq_*[0-9].o $(B)/obj_sym/*.o
+
+# rename: ot_pqm4_<scheme>_crypto_kem_keypair -> ot_pqm4_<scheme>_keypair etc. via defines in ot_pq.c
+OT_SRC = $(OTC)/src/ot_sym.c $(OTC)/src/ot_x25519.c $(OTC)/src/ot_proto.c $(OTC)/src/ot_pq.c \
+         $(OTC)/src/ot_handover.c $(OTC)/src/ot_selftest.c $(OTC)/src/ot_bench.c
+OT_CFLAGS = $(CFLAGS) -DOT_PQ_PQM4 -DOT_SHA512_PQM4 -I$(OTC)/include -I$(OTC)/src -I$(OTC)/gen \
+  -Dot_pqm4_mlkem768_keypair=ot_pqm4_mlkem768_crypto_kem_keypair \
+  -Dot_pqm4_mlkem768_enc=ot_pqm4_mlkem768_crypto_kem_enc \
+  -Dot_pqm4_mlkem768_dec=ot_pqm4_mlkem768_crypto_kem_dec \
+  -Dot_pqm4_mldsa44_keypair=ot_pqm4_mldsa44_crypto_sign_keypair \
+  -Dot_pqm4_mldsa44_sign=ot_pqm4_mldsa44_crypto_sign_signature_ctx \
+  -Dot_pqm4_mldsa44_verify=ot_pqm4_mldsa44_crypto_sign_verify_ctx \
+  -Dot_pqm4_mldsa65_keypair=ot_pqm4_mldsa65_crypto_sign_keypair \
+  -Dot_pqm4_mldsa65_sign=ot_pqm4_mldsa65_crypto_sign_signature_ctx \
+  -Dot_pqm4_mldsa65_verify=ot_pqm4_mldsa65_crypto_sign_verify_ctx
+$(B)/libot.a: $(OT_SRC) $(OTC)/gen/ot_vectors.h
+	@mkdir -p $(B)/obj_ot
+	@for f in $(OT_SRC); do $(CC) $(OT_CFLAGS) -c $$f -o $(B)/obj_ot/$$(basename $$f).o || exit 1; done
+	rm -f $@ && $(AR) rcs $@ $(B)/obj_ot/*.o
+
+libs: $(B)/libot.a $(B)/libotpq.a
+
+# ---------------------------------------------------------------- QEMU image
+QEMU_BENCH ?=
+$(B)/ot_qemu.elf: $(B)/libot.a $(B)/libotpq.a platform/qemu/qemu_platform.c
+	$(CC) -x assembler-with-cpp -E -P -DDATA_IN_FLASH -I$(PQM4)/common/mps2 $(PQM4)/common/mps2/MPS2.ld -o $(B)/mps2.ld
+	$(CC) $(OT_CFLAGS) -I$(PQM4)/common/mps2 -DDATA_IN_FLASH $(if $(QEMU_BENCH),-DOT_RUN_BENCH=$(QEMU_BENCH)) \
+	  --specs=nosys.specs -Wl,--no-warn-rwx-segments -T$(B)/mps2.ld -Wl,--gc-sections \
+	  $(PQM4)/common/mps2/startup_MPS2.S $(PQM4)/common/hal-mps2.c platform/qemu/qemu_platform.c \
+	  -Wl,--start-group $(B)/libot.a $(B)/libotpq.a -Wl,--end-group -o $@
+qemu: $(B)/ot_qemu.elf
+
+clean:
+	rm -rf build
+.PHONY: libs qemu clean
+
+# ---------------------------------------------------------------- NUCLEO-H755ZI-Q images (no HAL, no CubeIDE)
+H7DEV = third_party/cmsis-device-h7
+CMSIS = third_party/cmsis-core/CMSIS/Core/Include
+H7CORE = $(if $(filter m7,$(CORE)),cm7,cm4)
+H7DEF  = $(if $(filter m7,$(CORE)),-DCORE_CM7,-DCORE_CM4)
+OT_ITERS ?= 20
+HALD = third_party/stm32h7xx-hal-driver
+HAL_SRC = $(if $(filter m7,$(CORE)),platform/h755/clock_hs.c $(addprefix $(HALD)/Src/stm32h7xx_hal,.c _rcc.c _rcc_ex.c _pwr.c _pwr_ex.c _cortex.c _gpio.c),)
+H7_SRC = platform/h755/$(H7CORE)_main.c platform/h755/h755_hw.c platform/h755/ho_common.c $(HAL_SRC) \
+         $(H7DEV)/Source/Templates/system_stm32h7xx_dualcore_boot_cm4_cm7.c \
+         $(H7DEV)/Source/Templates/gcc/startup_stm32h755xx.s
+$(B)/orbittrust_$(H7CORE).elf: $(B)/libot.a $(B)/libotpq.a $(H7_SRC) platform/h755/*.h platform/h755/stm32h755_$(H7CORE).ld
+	$(CC) $(OT_CFLAGS) -DSTM32H755xx $(H7DEF) -DUSER_VECT_TAB_ADDRESS -DOT_ITERS=$(OT_ITERS) \
+	  -I$(H7DEV)/Include -I$(CMSIS) -Iplatform/h755 -DUSE_HAL_DRIVER -I$(HALD)/Inc \
+	  --specs=nano.specs --specs=nosys.specs -Wl,--no-warn-rwx-segments -Wl,--gc-sections \
+	  -Tplatform/h755/stm32h755_$(H7CORE).ld -Wl,-Map=$(B)/orbittrust_$(H7CORE).map \
+	  $(H7_SRC) -Wl,--start-group $(B)/libot.a $(B)/libotpq.a -Wl,--end-group -o $@
+	$(TC)size $@
+	$(OBJCOPY) -O ihex $@ $(B)/orbittrust_$(H7CORE).hex
+	$(OBJCOPY) -O binary $@ $(B)/orbittrust_$(H7CORE).bin
+h755-core: $(B)/orbittrust_$(H7CORE).elf
+
+# both images + one Intel HEX holding bank 1 (CM7) and bank 2 (CM4)
+h755:
+	$(MAKE) -f Makefile.arm CORE=m7 h755-core
+	$(MAKE) -f Makefile.arm CORE=m4 h755-core
+	mkdir -p build/h755
+	cp build/m7/orbittrust_cm7.elf build/m7/orbittrust_cm7.hex build/m7/orbittrust_cm7.bin \
+	   build/m4/orbittrust_cm4.elf build/m4/orbittrust_cm4.hex build/m4/orbittrust_cm4.bin build/h755/
+	grep -v '^:00000001FF' build/m7/orbittrust_cm7.hex > build/h755/orbittrust_h755_dualcore.hex
+	cat build/m4/orbittrust_cm4.hex >> build/h755/orbittrust_h755_dualcore.hex
+.PHONY: h755 h755-core

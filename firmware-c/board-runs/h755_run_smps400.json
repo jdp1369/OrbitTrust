@@ -1,0 +1,1405 @@
+{
+ "boot": "BOOT ot-h755-1.1-smps400 idcode=20036450 uid=3634373634335108003a0035 sysclk=64000000 d2clk=64000000 rng=1 supply_smps_vos1=0",
+ "passes": {
+  "64MHz": {
+   "cores": {
+    "CM7": {
+     "kat": {
+      "sha384": "PASS",
+      "lp_cat": "PASS",
+      "hkdf_sha384 L48/L88/L8": "PASS",
+      "hmac_sha384_trunc16": "PASS",
+      "aes256gcm seal/open/reject": "PASS",
+      "x25519 RFC7748": "PASS",
+      "mlkem768 keygen(d||z)": "PASS",
+      "mlkem768 encaps(m)": "PASS",
+      "mlkem768 decaps + implicit rej": "PASS",
+      "mldsa44 keygen(xi)": "PASS",
+      "mldsa44 sign(det)": "PASS",
+      "mldsa44 verify/reject": "PASS",
+      "mldsa65 keygen(xi)": "PASS",
+      "mldsa65 sign(det)": "PASS",
+      "mldsa65 verify": "PASS",
+      "device seeds xi,d||z": "PASS",
+      "device keys pk_T, ek_T": "PASS",
+      "fuzzy extractor Rep (n=31)": "PASS",
+      "phase1 K0": "PASS",
+      "phase1 fk, Fin_T, Fin_G": "PASS",
+      "phase1 K_tun0, sid": "PASS",
+      "p5 tun chain c_e": "PASS",
+      "p5 tun K_{e+1}, psid": "PASS",
+      "p5 tun fk, tr, CONF_T/S": "PASS",
+      "p5 tun traffic keys": "PASS",
+      "p5 tun prepos m [boot r=1]": "PASS",
+      "p5 tun k_r, boot chain, key upd": "PASS",
+      "p5 acc chain c_e": "PASS",
+      "p5 acc K_{e+1}, psid": "PASS",
+      "p5 acc fk, tr, CONF_T/S": "PASS",
+      "p5 acc traffic keys": "PASS",
+      "p5 acc prepos m [boot r=1]": "PASS",
+      "p5 acc k_r, boot chain, key upd": "PASS",
+      "token v2 decode/encode/H": "PASS",
+      "TokSet digest (+order, empty)": "PASS",
+      "SD parse/tbs/H(SD)": "PASS",
+      "SD ML-DSA-65 verify/expiry/tamper": "PASS",
+      "handover tun: K agree + CONFIRM": "PASS",
+      "handover acc boot r + rejects": "PASS",
+      "R6 dk tag / repair / fail-closed": "PASS"
+     },
+     "bench": {
+      "sha384_1KiB": {
+       "n": 20,
+       "min": 58651,
+       "med": 58677,
+       "max": 58706,
+       "mean": 58675,
+       "stack": 580
+      },
+      "sha3_256_dk_tag": {
+       "n": 20,
+       "min": 139822,
+       "med": 139874,
+       "max": 139931,
+       "mean": 139875,
+       "stack": 304
+      },
+      "hkdf_sha384_48": {
+       "n": 20,
+       "min": 59919,
+       "med": 59975,
+       "max": 60013,
+       "mean": 59969,
+       "stack": 1620
+      },
+      "gcm_seal_1200B": {
+       "n": 20,
+       "min": 282390,
+       "med": 282412,
+       "max": 282561,
+       "mean": 282419,
+       "stack": 1176
+      },
+      "gcm_open_1200B": {
+       "n": 20,
+       "min": 282453,
+       "med": 282492,
+       "max": 282517,
+       "mean": 282492,
+       "stack": 1208
+      },
+      "x25519": {
+       "n": 3,
+       "min": 15796186,
+       "med": 15796379,
+       "max": 15796516,
+       "mean": 15796360,
+       "stack": 2400
+      },
+      "mlkem768_keygen": {
+       "n": 20,
+       "min": 473286,
+       "med": 474007,
+       "max": 474513,
+       "mean": 473892,
+       "stack": 5396
+      },
+      "mlkem768_encaps": {
+       "n": 20,
+       "min": 479550,
+       "med": 479721,
+       "max": 479982,
+       "mean": 479747,
+       "stack": 6468
+      },
+      "mlkem768_decaps": {
+       "n": 20,
+       "min": 518864,
+       "med": 519098,
+       "max": 519295,
+       "mean": 519096,
+       "stack": 6444
+      },
+      "mlkem768_decaps_rej": {
+       "n": 20,
+       "min": 519012,
+       "med": 519109,
+       "max": 519323,
+       "mean": 519119,
+       "stack": 6444
+      },
+      "mldsa44_keygen": {
+       "n": 20,
+       "min": 1038111,
+       "med": 1038272,
+       "max": 1038398,
+       "mean": 1038270,
+       "stack": 38304
+      },
+      "mldsa44_sign_1300B": {
+       "n": 200,
+       "min": 1417579,
+       "med": 2386318,
+       "max": 12690274,
+       "mean": 2973908,
+       "stack": 44824
+      },
+      "mldsa44_verify": {
+       "n": 20,
+       "min": 1138272,
+       "med": 1138514,
+       "max": 1138760,
+       "mean": 1138511,
+       "stack": 8896
+      },
+      "mldsa65_sign": {
+       "n": 200,
+       "min": 2160336,
+       "med": 3819497,
+       "max": 16195359,
+       "mean": 4528881,
+       "stack": 68880
+      },
+      "mldsa65_verify": {
+       "n": 20,
+       "min": 1801583,
+       "med": 1801702,
+       "max": 1801955,
+       "mean": 1801702,
+       "stack": 9872
+      },
+      "device_keys_boot": {
+       "n": 20,
+       "min": 1663618,
+       "med": 1663901,
+       "max": 1664331,
+       "mean": 1663931,
+       "stack": 38304
+      },
+      "fe_rep_n31": {
+       "n": 20,
+       "min": 129874,
+       "med": 129919,
+       "max": 129992,
+       "mean": 129925,
+       "stack": 1716
+      },
+      "p1_sym_schedule": {
+       "n": 20,
+       "min": 1329723,
+       "med": 1329877,
+       "max": 1329989,
+       "mean": 1329854,
+       "stack": 2244
+      },
+      "p5_sym_schedule": {
+       "n": 20,
+       "min": 440596,
+       "med": 440803,
+       "max": 440916,
+       "mean": 440786,
+       "stack": 2236
+      },
+      "sd_verify": {
+       "n": 20,
+       "min": 1802264,
+       "med": 1802421,
+       "max": 1803028,
+       "mean": 1802454,
+       "stack": 9928
+      },
+      "tokset_digest_3": {
+       "n": 20,
+       "min": 57382,
+       "med": 57492,
+       "max": 57541,
+       "mean": 57488,
+       "stack": 844
+      },
+      "term_prepos": {
+       "n": 200,
+       "min": 2188411,
+       "med": 3102753,
+       "max": 12303593,
+       "mean": 3605709,
+       "stack": 44984
+      },
+      "node_accept": {
+       "n": 20,
+       "min": 2159937,
+       "med": 2160372,
+       "max": 2160942,
+       "mean": 2160386,
+       "stack": 9048
+      },
+      "node_ks_decaps": {
+       "n": 20,
+       "min": 732841,
+       "med": 733128,
+       "max": 733460,
+       "mean": 733132,
+       "stack": 6556
+      },
+      "confirm_check": {
+       "n": 20,
+       "min": 30058,
+       "med": 30104,
+       "max": 30172,
+       "mean": 30102,
+       "stack": 1292
+      }
+     },
+     "clock_hz": 64000000,
+     "platform": "STM32H755 CM7 @ 64000000 Hz, flash 2 WS, I/D-cache on",
+     "selftest": "SELFTEST 40/40 OK"
+    },
+    "CM4": {
+     "kat": {
+      "sha384": "PASS",
+      "lp_cat": "PASS",
+      "hkdf_sha384 L48/L88/L8": "PASS",
+      "hmac_sha384_trunc16": "PASS",
+      "aes256gcm seal/open/reject": "PASS",
+      "x25519 RFC7748": "PASS",
+      "mlkem768 keygen(d||z)": "PASS",
+      "mlkem768 encaps(m)": "PASS",
+      "mlkem768 decaps + implicit rej": "PASS",
+      "mldsa44 keygen(xi)": "PASS",
+      "mldsa44 sign(det)": "PASS",
+      "mldsa44 verify/reject": "PASS",
+      "mldsa65 keygen(xi)": "PASS",
+      "mldsa65 sign(det)": "PASS",
+      "mldsa65 verify": "PASS",
+      "device seeds xi,d||z": "PASS",
+      "device keys pk_T, ek_T": "PASS",
+      "fuzzy extractor Rep (n=31)": "PASS",
+      "phase1 K0": "PASS",
+      "phase1 fk, Fin_T, Fin_G": "PASS",
+      "phase1 K_tun0, sid": "PASS",
+      "p5 tun chain c_e": "PASS",
+      "p5 tun K_{e+1}, psid": "PASS",
+      "p5 tun fk, tr, CONF_T/S": "PASS",
+      "p5 tun traffic keys": "PASS",
+      "p5 tun prepos m [boot r=1]": "PASS",
+      "p5 tun k_r, boot chain, key upd": "PASS",
+      "p5 acc chain c_e": "PASS",
+      "p5 acc K_{e+1}, psid": "PASS",
+      "p5 acc fk, tr, CONF_T/S": "PASS",
+      "p5 acc traffic keys": "PASS",
+      "p5 acc prepos m [boot r=1]": "PASS",
+      "p5 acc k_r, boot chain, key upd": "PASS",
+      "token v2 decode/encode/H": "PASS",
+      "TokSet digest (+order, empty)": "PASS",
+      "SD parse/tbs/H(SD)": "PASS",
+      "SD ML-DSA-65 verify/expiry/tamper": "PASS",
+      "handover tun: K agree + CONFIRM": "PASS",
+      "handover acc boot r + rejects": "PASS",
+      "R6 dk tag / repair / fail-closed": "PASS"
+     },
+     "bench": {
+      "sha384_1KiB": {
+       "n": 20,
+       "min": 127454,
+       "med": 127454,
+       "max": 127456,
+       "mean": 127454,
+       "stack": 580
+      },
+      "sha3_256_dk_tag": {
+       "n": 20,
+       "min": 303561,
+       "med": 303567,
+       "max": 303567,
+       "mean": 303566,
+       "stack": 304
+      },
+      "hkdf_sha384_48": {
+       "n": 20,
+       "min": 131351,
+       "med": 131351,
+       "max": 131363,
+       "mean": 131351,
+       "stack": 1612
+      },
+      "gcm_seal_1200B": {
+       "n": 20,
+       "min": 434645,
+       "med": 434645,
+       "max": 434646,
+       "mean": 434645,
+       "stack": 1136
+      },
+      "gcm_open_1200B": {
+       "n": 20,
+       "min": 434783,
+       "med": 434785,
+       "max": 434785,
+       "mean": 434784,
+       "stack": 1168
+      },
+      "x25519": {
+       "n": 3,
+       "min": 35470094,
+       "med": 35470094,
+       "max": 35470094,
+       "mean": 35470094,
+       "stack": 2400
+      },
+      "mlkem768_keygen": {
+       "n": 20,
+       "min": 952276,
+       "med": 952954,
+       "max": 970278,
+       "mean": 955439,
+       "stack": 5396
+      },
+      "mlkem768_encaps": {
+       "n": 20,
+       "min": 967588,
+       "med": 967588,
+       "max": 967588,
+       "mean": 967588,
+       "stack": 6468
+      },
+      "mlkem768_decaps": {
+       "n": 20,
+       "min": 1001788,
+       "med": 1001788,
+       "max": 1001788,
+       "mean": 1001788,
+       "stack": 6452
+      },
+      "mlkem768_decaps_rej": {
+       "n": 20,
+       "min": 1001797,
+       "med": 1001797,
+       "max": 1001798,
+       "mean": 1001797,
+       "stack": 6452
+      },
+      "mldsa44_keygen": {
+       "n": 20,
+       "min": 2040258,
+       "med": 2040258,
+       "max": 2040258,
+       "mean": 2040258,
+       "stack": 38296
+      },
+      "mldsa44_sign_1300B": {
+       "n": 200,
+       "min": 2677350,
+       "med": 4367760,
+       "max": 20412591,
+       "mean": 5438319,
+       "stack": 44824
+      },
+      "mldsa44_verify": {
+       "n": 20,
+       "min": 2249683,
+       "med": 2249683,
+       "max": 2249683,
+       "mean": 2249683,
+       "stack": 8896
+      },
+      "mldsa65_sign": {
+       "n": 200,
+       "min": 4046476,
+       "med": 6977800,
+       "max": 41789738,
+       "mean": 8363533,
+       "stack": 68888
+      },
+      "mldsa65_verify": {
+       "n": 20,
+       "min": 3569933,
+       "med": 3569933,
+       "max": 3569936,
+       "mean": 3569933,
+       "stack": 9872
+      },
+      "device_keys_boot": {
+       "n": 20,
+       "min": 3303264,
+       "med": 3303264,
+       "max": 3303264,
+       "mean": 3303264,
+       "stack": 38296
+      },
+      "fe_rep_n31": {
+       "n": 20,
+       "min": 363872,
+       "med": 363872,
+       "max": 363872,
+       "mean": 363872,
+       "stack": 1716
+      },
+      "p1_sym_schedule": {
+       "n": 20,
+       "min": 2919268,
+       "med": 2919268,
+       "max": 2919275,
+       "mean": 2919268,
+       "stack": 2244
+      },
+      "p5_sym_schedule": {
+       "n": 20,
+       "min": 965984,
+       "med": 965984,
+       "max": 965987,
+       "mean": 965984,
+       "stack": 2236
+      },
+      "sd_verify": {
+       "n": 20,
+       "min": 3604932,
+       "med": 3604935,
+       "max": 3604935,
+       "mean": 3604934,
+       "stack": 9928
+      },
+      "tokset_digest_3": {
+       "n": 20,
+       "min": 125421,
+       "med": 125421,
+       "max": 125426,
+       "mean": 125421,
+       "stack": 844
+      },
+      "term_prepos": {
+       "n": 200,
+       "min": 4274248,
+       "med": 6585560,
+       "max": 19450470,
+       "mean": 7080900,
+       "stack": 44984
+      },
+      "node_accept": {
+       "n": 20,
+       "min": 4338845,
+       "med": 4339409,
+       "max": 4339969,
+       "mean": 4339336,
+       "stack": 9048
+      },
+      "node_ks_decaps": {
+       "n": 20,
+       "min": 1460664,
+       "med": 1460664,
+       "max": 1460664,
+       "mean": 1460664,
+       "stack": 6564
+      },
+      "confirm_check": {
+       "n": 20,
+       "min": 65782,
+       "med": 65782,
+       "max": 65788,
+       "mean": 65782,
+       "stack": 1292
+      }
+     },
+     "clock_hz": 64000000,
+     "platform": "STM32H755 CM4 @ 64000000 Hz, ART on",
+     "selftest": "SELFTEST 40/40 OK"
+    }
+   },
+   "handover": {
+    "rounds": [
+     {
+      "round": 0,
+      "e1": 7,
+      "node_accept_cm7": 2195857,
+      "term_prepos_cm4": 10579566,
+      "round_cm4": 12966316,
+      "k_match": 1,
+      "conf_t": 1
+     },
+     {
+      "round": 1,
+      "e1": 8,
+      "node_accept_cm7": 2196318,
+      "term_prepos_cm4": 5884474,
+      "round_cm4": 8257171,
+      "k_match": 1,
+      "conf_t": 1
+     },
+     {
+      "round": 2,
+      "e1": 9,
+      "node_accept_cm7": 2196197,
+      "term_prepos_cm4": 7507114,
+      "round_cm4": 9879624,
+      "k_match": 1,
+      "conf_t": 1
+     },
+     {
+      "round": 3,
+      "e1": 10,
+      "node_accept_cm7": 2195199,
+      "term_prepos_cm4": 4272496,
+      "round_cm4": 6644017,
+      "k_match": 1,
+      "conf_t": 1
+     },
+     {
+      "round": 4,
+      "e1": 11,
+      "node_accept_cm7": 2196074,
+      "term_prepos_cm4": 5969956,
+      "round_cm4": 8342316,
+      "k_match": 1,
+      "conf_t": 1
+     },
+     {
+      "round": 5,
+      "e1": 12,
+      "node_accept_cm7": 2196738,
+      "term_prepos_cm4": 12240176,
+      "round_cm4": 14613255,
+      "k_match": 1,
+      "conf_t": 1
+     },
+     {
+      "round": 6,
+      "e1": 13,
+      "node_accept_cm7": 2195745,
+      "term_prepos_cm4": 5158219,
+      "round_cm4": 7530285,
+      "k_match": 1,
+      "conf_t": 1
+     },
+     {
+      "round": 7,
+      "e1": 14,
+      "node_accept_cm7": 2195448,
+      "term_prepos_cm4": 5926270,
+      "round_cm4": 8298104,
+      "k_match": 1,
+      "conf_t": 1
+     },
+     {
+      "round": 8,
+      "e1": 15,
+      "node_accept_cm7": 2195567,
+      "term_prepos_cm4": 14532809,
+      "round_cm4": 16904633,
+      "k_match": 1,
+      "conf_t": 1
+     },
+     {
+      "round": 9,
+      "e1": 16,
+      "node_accept_cm7": 2195128,
+      "term_prepos_cm4": 6609215,
+      "round_cm4": 8980632,
+      "k_match": 1,
+      "conf_t": 1
+     },
+     {
+      "round": 10,
+      "e1": 17,
+      "node_accept_cm7": 2195505,
+      "term_prepos_cm4": 4272440,
+      "round_cm4": 6644317,
+      "k_match": 1,
+      "conf_t": 1
+     },
+     {
+      "round": 11,
+      "e1": 18,
+      "node_accept_cm7": 2196484,
+      "term_prepos_cm4": 8301644,
+      "round_cm4": 10674465,
+      "k_match": 1,
+      "conf_t": 1
+     },
+     {
+      "round": 12,
+      "e1": 19,
+      "node_accept_cm7": 2195611,
+      "term_prepos_cm4": 10702818,
+      "round_cm4": 13074763,
+      "k_match": 1,
+      "conf_t": 1
+     },
+     {
+      "round": 13,
+      "e1": 20,
+      "node_accept_cm7": 2195493,
+      "term_prepos_cm4": 12045229,
+      "round_cm4": 14417071,
+      "k_match": 1,
+      "conf_t": 1
+     },
+     {
+      "round": 14,
+      "e1": 21,
+      "node_accept_cm7": 2195911,
+      "term_prepos_cm4": 6653793,
+      "round_cm4": 9026047,
+      "k_match": 1,
+      "conf_t": 1
+     },
+     {
+      "round": 15,
+      "e1": 22,
+      "node_accept_cm7": 2195773,
+      "term_prepos_cm4": 4272416,
+      "round_cm4": 6644509,
+      "k_match": 1,
+      "conf_t": 1
+     },
+     {
+      "round": 16,
+      "e1": 23,
+      "node_accept_cm7": 2195476,
+      "term_prepos_cm4": 4272439,
+      "round_cm4": 6644212,
+      "k_match": 1,
+      "conf_t": 1
+     },
+     {
+      "round": 17,
+      "e1": 24,
+      "node_accept_cm7": 2195503,
+      "term_prepos_cm4": 11460738,
+      "round_cm4": 13832601,
+      "k_match": 1,
+      "conf_t": 1
+     },
+     {
+      "round": 18,
+      "e1": 25,
+      "node_accept_cm7": 2195541,
+      "term_prepos_cm4": 6576683,
+      "round_cm4": 8948464,
+      "k_match": 1,
+      "conf_t": 1
+     },
+     {
+      "round": 19,
+      "e1": 26,
+      "node_accept_cm7": 2195731,
+      "term_prepos_cm4": 4272408,
+      "round_cm4": 6644422,
+      "k_match": 1,
+      "conf_t": 1
+     }
+    ],
+    "summary": {
+     "rounds": 20,
+     "ok": 20,
+     "node_accept_cm7_med": 2195731,
+     "term_prepos_cm4_med": 6609215,
+     "round_cm4_med": 8980632,
+     "cm7_hz": 64000000,
+     "cm4_hz": 64000000
+    }
+   },
+   "clocks": {
+    "cm7_hz": 64000000,
+    "cm4_hz": 64000000
+   }
+  },
+  "400MHz": {
+   "cores": {
+    "CM7": {
+     "kat": {
+      "sha384": "PASS",
+      "lp_cat": "PASS",
+      "hkdf_sha384 L48/L88/L8": "PASS",
+      "hmac_sha384_trunc16": "PASS",
+      "aes256gcm seal/open/reject": "PASS",
+      "x25519 RFC7748": "PASS",
+      "mlkem768 keygen(d||z)": "PASS",
+      "mlkem768 encaps(m)": "PASS",
+      "mlkem768 decaps + implicit rej": "PASS",
+      "mldsa44 keygen(xi)": "PASS",
+      "mldsa44 sign(det)": "PASS",
+      "mldsa44 verify/reject": "PASS",
+      "mldsa65 keygen(xi)": "PASS",
+      "mldsa65 sign(det)": "PASS",
+      "mldsa65 verify": "PASS",
+      "device seeds xi,d||z": "PASS",
+      "device keys pk_T, ek_T": "PASS",
+      "fuzzy extractor Rep (n=31)": "PASS",
+      "phase1 K0": "PASS",
+      "phase1 fk, Fin_T, Fin_G": "PASS",
+      "phase1 K_tun0, sid": "PASS",
+      "p5 tun chain c_e": "PASS",
+      "p5 tun K_{e+1}, psid": "PASS",
+      "p5 tun fk, tr, CONF_T/S": "PASS",
+      "p5 tun traffic keys": "PASS",
+      "p5 tun prepos m [boot r=1]": "PASS",
+      "p5 tun k_r, boot chain, key upd": "PASS",
+      "p5 acc chain c_e": "PASS",
+      "p5 acc K_{e+1}, psid": "PASS",
+      "p5 acc fk, tr, CONF_T/S": "PASS",
+      "p5 acc traffic keys": "PASS",
+      "p5 acc prepos m [boot r=1]": "PASS",
+      "p5 acc k_r, boot chain, key upd": "PASS",
+      "token v2 decode/encode/H": "PASS",
+      "TokSet digest (+order, empty)": "PASS",
+      "SD parse/tbs/H(SD)": "PASS",
+      "SD ML-DSA-65 verify/expiry/tamper": "PASS",
+      "handover tun: K agree + CONFIRM": "PASS",
+      "handover acc boot r + rejects": "PASS",
+      "R6 dk tag / repair / fail-closed": "PASS"
+     },
+     "bench": {
+      "sha384_1KiB": {
+       "n": 20,
+       "min": 58662,
+       "med": 58710,
+       "max": 58744,
+       "mean": 58711,
+       "stack": 580
+      },
+      "sha3_256_dk_tag": {
+       "n": 20,
+       "min": 139939,
+       "med": 140041,
+       "max": 140141,
+       "mean": 140039,
+       "stack": 304
+      },
+      "hkdf_sha384_48": {
+       "n": 20,
+       "min": 60131,
+       "med": 60271,
+       "max": 60446,
+       "mean": 60275,
+       "stack": 1620
+      },
+      "gcm_seal_1200B": {
+       "n": 20,
+       "min": 282435,
+       "med": 282469,
+       "max": 282525,
+       "mean": 282471,
+       "stack": 1176
+      },
+      "gcm_open_1200B": {
+       "n": 20,
+       "min": 282499,
+       "med": 282549,
+       "max": 283004,
+       "mean": 282572,
+       "stack": 1208
+      },
+      "x25519": {
+       "n": 3,
+       "min": 15819362,
+       "med": 15819420,
+       "max": 15819538,
+       "mean": 15819440,
+       "stack": 2400
+      },
+      "mlkem768_keygen": {
+       "n": 20,
+       "min": 477544,
+       "med": 478402,
+       "max": 479210,
+       "mean": 478412,
+       "stack": 5396
+      },
+      "mlkem768_encaps": {
+       "n": 20,
+       "min": 483508,
+       "med": 484114,
+       "max": 484357,
+       "mean": 484089,
+       "stack": 6468
+      },
+      "mlkem768_decaps": {
+       "n": 20,
+       "min": 524070,
+       "med": 524604,
+       "max": 525274,
+       "mean": 524593,
+       "stack": 6444
+      },
+      "mlkem768_decaps_rej": {
+       "n": 20,
+       "min": 523763,
+       "med": 524648,
+       "max": 525074,
+       "mean": 524597,
+       "stack": 6444
+      },
+      "mldsa44_keygen": {
+       "n": 20,
+       "min": 1041845,
+       "med": 1042289,
+       "max": 1042527,
+       "mean": 1042223,
+       "stack": 38304
+      },
+      "mldsa44_sign_1300B": {
+       "n": 200,
+       "min": 1423186,
+       "med": 2366220,
+       "max": 10091210,
+       "mean": 2864631,
+       "stack": 44824
+      },
+      "mldsa44_verify": {
+       "n": 20,
+       "min": 1141873,
+       "med": 1142265,
+       "max": 1142733,
+       "mean": 1142288,
+       "stack": 8896
+      },
+      "mldsa65_sign": {
+       "n": 200,
+       "min": 2167446,
+       "med": 3858620,
+       "max": 17224930,
+       "mean": 4727207,
+       "stack": 68880
+      },
+      "mldsa65_verify": {
+       "n": 20,
+       "min": 1807463,
+       "med": 1807725,
+       "max": 1808129,
+       "mean": 1807755,
+       "stack": 9872
+      },
+      "device_keys_boot": {
+       "n": 20,
+       "min": 1675771,
+       "med": 1676855,
+       "max": 1677973,
+       "mean": 1676806,
+       "stack": 38304
+      },
+      "fe_rep_n31": {
+       "n": 20,
+       "min": 130036,
+       "med": 130116,
+       "max": 130342,
+       "mean": 130131,
+       "stack": 1716
+      },
+      "p1_sym_schedule": {
+       "n": 20,
+       "min": 1331144,
+       "med": 1331376,
+       "max": 1331616,
+       "mean": 1331372,
+       "stack": 2244
+      },
+      "p5_sym_schedule": {
+       "n": 20,
+       "min": 442189,
+       "med": 442383,
+       "max": 442965,
+       "mean": 442388,
+       "stack": 2236
+      },
+      "sd_verify": {
+       "n": 20,
+       "min": 1807965,
+       "med": 1808561,
+       "max": 1809079,
+       "mean": 1808557,
+       "stack": 9928
+      },
+      "tokset_digest_3": {
+       "n": 20,
+       "min": 57643,
+       "med": 57727,
+       "max": 57835,
+       "mean": 57723,
+       "stack": 844
+      },
+      "term_prepos": {
+       "n": 200,
+       "min": 2204358,
+       "med": 3177630,
+       "max": 12979922,
+       "mean": 3782203,
+       "stack": 44984
+      },
+      "node_accept": {
+       "n": 20,
+       "min": 2176262,
+       "med": 2177814,
+       "max": 2179224,
+       "mean": 2177714,
+       "stack": 9048
+      },
+      "node_ks_decaps": {
+       "n": 20,
+       "min": 741076,
+       "med": 741992,
+       "max": 742724,
+       "mean": 741948,
+       "stack": 6556
+      },
+      "confirm_check": {
+       "n": 20,
+       "min": 30196,
+       "med": 30284,
+       "max": 30320,
+       "mean": 30259,
+       "stack": 1292
+      }
+     },
+     "clock_hz": 400000000,
+     "platform": "STM32H755 CM7 @ 400000000 Hz, flash 2 WS, I/D-cache on",
+     "selftest": "SELFTEST 40/40 OK"
+    },
+    "CM4": {
+     "kat": {
+      "sha384": "PASS",
+      "lp_cat": "PASS",
+      "hkdf_sha384 L48/L88/L8": "PASS",
+      "hmac_sha384_trunc16": "PASS",
+      "aes256gcm seal/open/reject": "PASS",
+      "x25519 RFC7748": "PASS",
+      "mlkem768 keygen(d||z)": "PASS",
+      "mlkem768 encaps(m)": "PASS",
+      "mlkem768 decaps + implicit rej": "PASS",
+      "mldsa44 keygen(xi)": "PASS",
+      "mldsa44 sign(det)": "PASS",
+      "mldsa44 verify/reject": "PASS",
+      "mldsa65 keygen(xi)": "PASS",
+      "mldsa65 sign(det)": "PASS",
+      "mldsa65 verify": "PASS",
+      "device seeds xi,d||z": "PASS",
+      "device keys pk_T, ek_T": "PASS",
+      "fuzzy extractor Rep (n=31)": "PASS",
+      "phase1 K0": "PASS",
+      "phase1 fk, Fin_T, Fin_G": "PASS",
+      "phase1 K_tun0, sid": "PASS",
+      "p5 tun chain c_e": "PASS",
+      "p5 tun K_{e+1}, psid": "PASS",
+      "p5 tun fk, tr, CONF_T/S": "PASS",
+      "p5 tun traffic keys": "PASS",
+      "p5 tun prepos m [boot r=1]": "PASS",
+      "p5 tun k_r, boot chain, key upd": "PASS",
+      "p5 acc chain c_e": "PASS",
+      "p5 acc K_{e+1}, psid": "PASS",
+      "p5 acc fk, tr, CONF_T/S": "PASS",
+      "p5 acc traffic keys": "PASS",
+      "p5 acc prepos m [boot r=1]": "PASS",
+      "p5 acc k_r, boot chain, key upd": "PASS",
+      "token v2 decode/encode/H": "PASS",
+      "TokSet digest (+order, empty)": "PASS",
+      "SD parse/tbs/H(SD)": "PASS",
+      "SD ML-DSA-65 verify/expiry/tamper": "PASS",
+      "handover tun: K agree + CONFIRM": "PASS",
+      "handover acc boot r + rejects": "PASS",
+      "R6 dk tag / repair / fail-closed": "PASS"
+     },
+     "bench": {
+      "sha384_1KiB": {
+       "n": 20,
+       "min": 127454,
+       "med": 127454,
+       "max": 127456,
+       "mean": 127454,
+       "stack": 580
+      },
+      "sha3_256_dk_tag": {
+       "n": 20,
+       "min": 303561,
+       "med": 303567,
+       "max": 303567,
+       "mean": 303566,
+       "stack": 304
+      },
+      "hkdf_sha384_48": {
+       "n": 20,
+       "min": 131351,
+       "med": 131351,
+       "max": 131363,
+       "mean": 131351,
+       "stack": 1612
+      },
+      "gcm_seal_1200B": {
+       "n": 20,
+       "min": 434645,
+       "med": 434645,
+       "max": 434646,
+       "mean": 434645,
+       "stack": 1136
+      },
+      "gcm_open_1200B": {
+       "n": 20,
+       "min": 434783,
+       "med": 434785,
+       "max": 434785,
+       "mean": 434784,
+       "stack": 1168
+      },
+      "x25519": {
+       "n": 3,
+       "min": 35470094,
+       "med": 35470094,
+       "max": 35470094,
+       "mean": 35470094,
+       "stack": 2400
+      },
+      "mlkem768_keygen": {
+       "n": 20,
+       "min": 952226,
+       "med": 952787,
+       "max": 969910,
+       "mean": 953695,
+       "stack": 5396
+      },
+      "mlkem768_encaps": {
+       "n": 20,
+       "min": 967389,
+       "med": 967389,
+       "max": 967389,
+       "mean": 967389,
+       "stack": 6468
+      },
+      "mlkem768_decaps": {
+       "n": 20,
+       "min": 1001589,
+       "med": 1001589,
+       "max": 1001589,
+       "mean": 1001589,
+       "stack": 6452
+      },
+      "mlkem768_decaps_rej": {
+       "n": 20,
+       "min": 1001598,
+       "med": 1001598,
+       "max": 1001599,
+       "mean": 1001598,
+       "stack": 6452
+      },
+      "mldsa44_keygen": {
+       "n": 20,
+       "min": 2040258,
+       "med": 2040258,
+       "max": 2040258,
+       "mean": 2040258,
+       "stack": 38296
+      },
+      "mldsa44_sign_1300B": {
+       "n": 200,
+       "min": 2677376,
+       "med": 4343378,
+       "max": 14157034,
+       "mean": 5332532,
+       "stack": 44824
+      },
+      "mldsa44_verify": {
+       "n": 20,
+       "min": 2249106,
+       "med": 2249106,
+       "max": 2249106,
+       "mean": 2249106,
+       "stack": 8896
+      },
+      "mldsa65_sign": {
+       "n": 200,
+       "min": 4046495,
+       "med": 6118159,
+       "max": 24913584,
+       "mean": 7652798,
+       "stack": 68888
+      },
+      "mldsa65_verify": {
+       "n": 20,
+       "min": 3569164,
+       "med": 3569164,
+       "max": 3569167,
+       "mean": 3569164,
+       "stack": 9872
+      },
+      "device_keys_boot": {
+       "n": 20,
+       "min": 3303264,
+       "med": 3303264,
+       "max": 3303264,
+       "mean": 3303264,
+       "stack": 38296
+      },
+      "fe_rep_n31": {
+       "n": 20,
+       "min": 363872,
+       "med": 363872,
+       "max": 363872,
+       "mean": 363872,
+       "stack": 1716
+      },
+      "p1_sym_schedule": {
+       "n": 20,
+       "min": 2919268,
+       "med": 2919268,
+       "max": 2919275,
+       "mean": 2919268,
+       "stack": 2244
+      },
+      "p5_sym_schedule": {
+       "n": 20,
+       "min": 965984,
+       "med": 965984,
+       "max": 965987,
+       "mean": 965984,
+       "stack": 2236
+      },
+      "sd_verify": {
+       "n": 20,
+       "min": 3604932,
+       "med": 3604935,
+       "max": 3604935,
+       "mean": 3604934,
+       "stack": 9928
+      },
+      "tokset_digest_3": {
+       "n": 20,
+       "min": 125421,
+       "med": 125421,
+       "max": 125426,
+       "mean": 125421,
+       "stack": 844
+      },
+      "term_prepos": {
+       "n": 200,
+       "min": 4274247,
+       "med": 6046236,
+       "max": 25571882,
+       "mean": 7126192,
+       "stack": 44984
+      },
+      "node_accept": {
+       "n": 20,
+       "min": 4338824,
+       "med": 4339420,
+       "max": 4339966,
+       "mean": 4339399,
+       "stack": 9048
+      },
+      "node_ks_decaps": {
+       "n": 20,
+       "min": 1460664,
+       "med": 1460664,
+       "max": 1460664,
+       "mean": 1460664,
+       "stack": 6564
+      },
+      "confirm_check": {
+       "n": 20,
+       "min": 65782,
+       "med": 65782,
+       "max": 65788,
+       "mean": 65782,
+       "stack": 1292
+      }
+     },
+     "clock_hz": 200000000,
+     "platform": "STM32H755 CM4 @ 200000000 Hz, ART on",
+     "selftest": "SELFTEST 40/40 OK"
+    }
+   },
+   "handover": {
+    "rounds": [
+     {
+      "round": 0,
+      "e1": 7,
+      "node_accept_cm7": 2232884,
+      "term_prepos_cm4": 10768677,
+      "round_cm4": 12038297,
+      "k_match": 1,
+      "conf_t": 1
+     },
+     {
+      "round": 1,
+      "e1": 8,
+      "node_accept_cm7": 2232594,
+      "term_prepos_cm4": 8663109,
+      "round_cm4": 9921251,
+      "k_match": 1,
+      "conf_t": 1
+     },
+     {
+      "round": 2,
+      "e1": 9,
+      "node_accept_cm7": 2232207,
+      "term_prepos_cm4": 4272297,
+      "round_cm4": 5530139,
+      "k_match": 1,
+      "conf_t": 1
+     },
+     {
+      "round": 3,
+      "e1": 10,
+      "node_accept_cm7": 2231221,
+      "term_prepos_cm4": 4272265,
+      "round_cm4": 5529740,
+      "k_match": 1,
+      "conf_t": 1
+     },
+     {
+      "round": 4,
+      "e1": 11,
+      "node_accept_cm7": 2230898,
+      "term_prepos_cm4": 5115855,
+      "round_cm4": 6373172,
+      "k_match": 1,
+      "conf_t": 1
+     },
+     {
+      "round": 5,
+      "e1": 12,
+      "node_accept_cm7": 2232384,
+      "term_prepos_cm4": 9914502,
+      "round_cm4": 11172574,
+      "k_match": 1,
+      "conf_t": 1
+     },
+     {
+      "round": 6,
+      "e1": 13,
+      "node_accept_cm7": 2232568,
+      "term_prepos_cm4": 5043140,
+      "round_cm4": 6301209,
+      "k_match": 1,
+      "conf_t": 1
+     },
+     {
+      "round": 7,
+      "e1": 14,
+      "node_accept_cm7": 2231416,
+      "term_prepos_cm4": 4272361,
+      "round_cm4": 5529917,
+      "k_match": 1,
+      "conf_t": 1
+     },
+     {
+      "round": 8,
+      "e1": 15,
+      "node_accept_cm7": 2232099,
+      "term_prepos_cm4": 6081315,
+      "round_cm4": 7339237,
+      "k_match": 1,
+      "conf_t": 1
+     },
+     {
+      "round": 9,
+      "e1": 16,
+      "node_accept_cm7": 2230180,
+      "term_prepos_cm4": 4272401,
+      "round_cm4": 5529225,
+      "k_match": 1,
+      "conf_t": 1
+     },
+     {
+      "round": 10,
+      "e1": 17,
+      "node_accept_cm7": 2232452,
+      "term_prepos_cm4": 5156765,
+      "round_cm4": 6414775,
+      "k_match": 1,
+      "conf_t": 1
+     },
+     {
+      "round": 11,
+      "e1": 18,
+      "node_accept_cm7": 2230683,
+      "term_prepos_cm4": 14748800,
+      "round_cm4": 16005940,
+      "k_match": 1,
+      "conf_t": 1
+     },
+     {
+      "round": 12,
+      "e1": 19,
+      "node_accept_cm7": 2231590,
+      "term_prepos_cm4": 5813410,
+      "round_cm4": 7071059,
+      "k_match": 1,
+      "conf_t": 1
+     },
+     {
+      "round": 13,
+      "e1": 20,
+      "node_accept_cm7": 2234182,
+      "term_prepos_cm4": 5839924,
+      "round_cm4": 7098845,
+      "k_match": 1,
+      "conf_t": 1
+     },
+     {
+      "round": 14,
+      "e1": 21,
+      "node_accept_cm7": 2232396,
+      "term_prepos_cm4": 5039600,
+      "round_cm4": 6297585,
+      "k_match": 1,
+      "conf_t": 1
+     },
+     {
+      "round": 15,
+      "e1": 22,
+      "node_accept_cm7": 2231786,
+      "term_prepos_cm4": 4272393,
+      "round_cm4": 5530130,
+      "k_match": 1,
+      "conf_t": 1
+     },
+     {
+      "round": 16,
+      "e1": 23,
+      "node_accept_cm7": 2231139,
+      "term_prepos_cm4": 4272441,
+      "round_cm4": 5529795,
+      "k_match": 1,
+      "conf_t": 1
+     },
+     {
+      "round": 17,
+      "e1": 24,
+      "node_accept_cm7": 2231289,
+      "term_prepos_cm4": 8276018,
+      "round_cm4": 9533438,
+      "k_match": 1,
+      "conf_t": 1
+     },
+     {
+      "round": 18,
+      "e1": 25,
+      "node_accept_cm7": 2232478,
+      "term_prepos_cm4": 5045775,
+      "round_cm4": 6303785,
+      "k_match": 1,
+      "conf_t": 1
+     },
+     {
+      "round": 19,
+      "e1": 26,
+      "node_accept_cm7": 2231832,
+      "term_prepos_cm4": 11717656,
+      "round_cm4": 12975415,
+      "k_match": 1,
+      "conf_t": 1
+     }
+    ],
+    "summary": {
+     "rounds": 20,
+     "ok": 20,
+     "node_accept_cm7_med": 2232099,
+     "term_prepos_cm4_med": 5156765,
+     "round_cm4_med": 6414775,
+     "cm7_hz": 400000000,
+     "cm4_hz": 200000000
+    }
+   },
+   "clocks": {
+    "cm7_hz": 400000000,
+    "cm4_hz": 200000000
+   }
+  }
+ },
+ "errors": [],
+ "done": "ALL_DONE cm7_fail=0 cm4_fail=0"
+}
