@@ -1,0 +1,172 @@
+theory OrbitPhase1
+/* OrbitTrust Phase 1: outer-tunnel handshake P_T <-> P_G (KEMTLS-style, KEM-authenticated).
+   Both modes of the spec:
+     PDK  (Algorithm 1.1): terminal has the gateway's certified KEM key cached; identity sent in
+          the first flight, encrypted under a key from the KEM secret to the gateway.
+     Full (Algorithm 1.2, V3 fix): gateway certificate first, identity only after the terminal
+          has encapsulated to the certified gateway key.
+   X25519 is LEFT OUT on purpose: every result here holds against an attacker who has broken
+   the classical half of the hybrid (quantum adversary). Retry is not modelled (DoS only).
+   Terminals are named $T in lemmas; the identifier actually sent on the wire is a separate
+   secret ~tid, so "identity hiding" can be stated as secrecy of ~tid (a proxy for
+   unlinkability, which would need observational equivalence). */
+begin
+builtins: asymmetric-encryption, symmetric-encryption, hashing, signing
+
+restriction Equality: "All x y #i. Eq(x, y)@i ==> x = y"
+restriction OneDA:   "All #i #j. DASetup()@i & DASetup()@j ==> #i = #j"
+restriction OneGw:   "All G #i #j. GwSetup(G)@i & GwSetup(G)@j ==> #i = #j"
+restriction OneTerm: "All T #i #j. TermSetup(T)@i & TermSetup(T)@j ==> #i = #j"
+
+/* ---------------- setup and corruption ---------------- */
+rule DA_Setup:
+  [ Fr(~skDA) ] --[ DASetup() ]-> [ !DA(~skDA), !DAPk(pk(~skDA)), Out(pk(~skDA)) ]
+
+rule Gateway_Setup:
+  let cert = sign(<'certG', $G, pk(~dkG)>, skDA) in
+  [ Fr(~dkG), !DA(skDA) ]
+  --[ GwSetup($G) ]->
+  [ !Gw($G, ~dkG, cert), !GwCert($G, pk(~dkG)), Out(<$G, pk(~dkG), cert>) ]
+
+/* DA directory: gateways look up a terminal's KEM key by its identifier (authentic channel) */
+rule Terminal_Setup:
+  [ Fr(~dkT), Fr(~tid) ]
+  --[ TermSetup($T) ]->
+  [ !Term($T, ~tid, ~dkT), !CertDB(~tid, $T, pk(~dkT)), Out(pk(~dkT)) ]
+
+rule Corrupt_Gateway:
+  [ !Gw(G, dkG, cert) ] --[ CorruptG(G) ]-> [ Out(dkG) ]
+
+rule Corrupt_Terminal:
+  [ !Term(T, tid, dkT) ] --[ CorruptT(T) ]-> [ Out(<tid, dkT>) ]
+
+/* ---------------- PDK mode (Algorithm 1.1) ---------------- */
+rule T_PDK_1:
+  let ctG = aenc(~ssG, ekG)
+      m1  = <'pdk1', pk(~dkE), ctG, senc(<'id', tid>, h(<'ot-id', ~ssG>)), ~nT>
+  in
+  [ !Term($T, tid, dkT), !GwCert(G, ekG), Fr(~dkE), Fr(~ssG), Fr(~nT) ]
+  --[ ModePDK(~nT), TStart($T, G, ~nT), SentId($T, G, tid) ]->
+  [ T_PDK_W1($T, tid, dkT, G, ~dkE, ~ssG, ~nT, m1), Out(m1) ]
+
+/* v0.4.1 fix P5: ct_eph is sent in the clear (the terminal needs it to derive the handshake
+   key); only ct_T and n_G are encrypted. */
+rule G_PDK_2:
+  let m1  = <'pdk1', ekE, aenc(ssG, pk(dkG)), senc(<'id', tid>, h(<'ot-id', ssG>)), nT>
+      hk  = h(<'ot-hs', ~ssE, ssG>)
+      m2  = <'pdk2', aenc(~ssE, ekE), senc(<aenc(~ssT, ekT), ~nG>, hk)>
+      tr  = <m1, m2>
+      K0  = h(<'ot-k0', ~ssE, ~ssT, ssG, tr>)
+  in
+  [ !Gw($G, dkG, cert), In(m1), !CertDB(tid, T, ekT), Fr(~ssE), Fr(~ssT), Fr(~nG) ]
+  --[ GRecvId($G, T, tid) ]->
+  [ G_FinWait($G, T, nT, K0, tr), Out(m2) ]
+
+rule T_PDK_3:
+  let hk = h(<'ot-hs', ssE, ssG>)
+      m2 = <'pdk2', aenc(ssE, pk(dkE)), senc(<aenc(ssT, pk(dkT)), nG>, hk)>
+      tr = <m1, m2>
+      K0 = h(<'ot-k0', ssE, ssT, ssG, tr>)
+  in
+  [ T_PDK_W1(T, tid, dkT, G, dkE, ssG, nT, m1), In(m2) ]
+  --[ TKey(T, G, nT, K0) ]->
+  [ T_FinWait(T, G, nT, K0, tr), Out(<'finT', h(<'ot-fin-T', K0, tr>)>) ]
+
+/* ---------------- Full mode (Algorithm 1.2, V3) ---------------- */
+rule T_Full_1:
+  let m1 = <'full1', pk(~dkE), ~nT> in
+  [ !Term($T, tid, dkT), Fr(~dkE), Fr(~nT) ]
+  --[ ModeFull(~nT) ]->
+  [ T_Full_W1($T, tid, dkT, ~dkE, ~nT, m1), Out(m1) ]
+
+rule G_Full_2:
+  let m1  = <'full1', ekE, nT>
+      m2  = <'full2', aenc(~ssE, ekE), ~nG, senc(<$G, pk(dkG), cert>, h(<'ot-hs1', ~ssE>))>
+  in
+  [ !Gw($G, dkG, cert), In(m1), Fr(~ssE), Fr(~nG) ]
+  -->
+  [ G_Full_W2($G, dkG, ~ssE, nT, m1, m2), Out(m2) ]
+
+rule T_Full_3:
+  let m2  = <'full2', aenc(ssE, pk(dkE)), nG, senc(<G, ekG, cert>, h(<'ot-hs1', ssE>))>
+      hs2 = h(<'ot-hs2', ssE, ~ssG>)
+      m3  = <'full3', aenc(~ssG, ekG), senc(<'id', tid>, hs2)>
+  in
+  [ T_Full_W1(T, tid, dkT, dkE, nT, m1), In(m2), Fr(~ssG), !DAPk(pkDA) ]
+  --[ Eq(verify(cert, <'certG', G, ekG>, pkDA), true), TStart(T, G, nT), SentId(T, G, tid) ]->
+  [ T_Full_W3(T, tid, dkT, G, ssE, ~ssG, nT, m1, m2, m3), Out(m3) ]
+
+rule G_Full_4:
+  let m3  = <'full3', aenc(ssG, pk(dkG)), senc(<'id', tid>, h(<'ot-hs2', ssE, ssG>))>
+      m4  = <'full4', senc(aenc(~ssT, ekT), h(<'ot-hs2', ssE, ssG>))>
+      tr  = <m1, m2, m3, m4>
+      K0  = h(<'ot-k0', ssE, ~ssT, ssG, tr>)
+  in
+  [ G_Full_W2(G, dkG, ssE, nT, m1, m2), In(m3), !CertDB(tid, T, ekT), Fr(~ssT) ]
+  --[ GRecvId(G, T, tid) ]->
+  [ G_FinWait(G, T, nT, K0, tr), Out(m4) ]
+
+rule T_Full_5:
+  let m4 = <'full4', senc(aenc(ssT, pk(dkT)), h(<'ot-hs2', ssE, ssG>))>
+      tr = <m1, m2, m3, m4>
+      K0 = h(<'ot-k0', ssE, ssT, ssG, tr>)
+  in
+  [ T_Full_W3(T, tid, dkT, G, ssE, ssG, nT, m1, m2, m3), In(m4) ]
+  --[ TKey(T, G, nT, K0) ]->
+  [ T_FinWait(T, G, nT, K0, tr), Out(<'finT', h(<'ot-fin-T', K0, tr>)>) ]
+
+/* ---------------- Finished messages (both modes) ---------------- */
+rule G_Fin:
+  [ G_FinWait(G, T, nT, K0, tr), In(<'finT', h(<'ot-fin-T', K0, tr>)>) ]
+  --[ GAccept(G, T, nT, K0) ]->
+  [ Out(<'finG', h(<'ot-fin-G', K0, tr>)>) ]
+
+rule T_Fin:
+  [ T_FinWait(T, G, nT, K0, tr), In(<'finG', h(<'ot-fin-G', K0, tr>)>) ]
+  --[ TAccept(T, G, nT, K0) ]-> [ ]
+
+/* ---------------- lemmas ---------------- */
+lemma executable_pdk:
+  exists-trace "Ex T G n K #i #j #m. TAccept(T, G, n, K)@i & GAccept(G, T, n, K)@j & ModePDK(n)@m
+     & not (Ex X #x. CorruptG(X)@x) & not (Ex Y #y. CorruptT(Y)@y)"
+
+lemma executable_full:
+  exists-trace "Ex T G n K #i #j #m. TAccept(T, G, n, K)@i & GAccept(G, T, n, K)@j & ModeFull(n)@m
+     & not (Ex X #x. CorruptG(X)@x) & not (Ex Y #y. CorruptT(Y)@y)"
+
+/* K0 secrecy with forward secrecy: only a gateway corrupted BEFORE acceptance matters, and
+   corruption of the terminal itself at any time does not (KCI resistance). */
+lemma k0_secrecy_terminal:
+  "All T G n K #i #j. TAccept(T, G, n, K)@i & K(K)@j ==> Ex #r. CorruptG(G)@r & #r < #i"
+
+lemma k0_secrecy_gateway:
+  "All G T n K #i #j. GAccept(G, T, n, K)@i & K(K)@j ==> Ex #r. CorruptT(T)@r & #r < #i"
+
+lemma gateway_auth_at_terminal:
+  "All T G n K #i. TAccept(T, G, n, K)@i
+     ==> (Ex #j. GAccept(G, T, n, K)@j & #j < #i) | (Ex #r. CorruptG(G)@r & #r < #i)"
+
+lemma terminal_auth_at_gateway_injective:
+  "All G T n K #i. GAccept(G, T, n, K)@i
+     ==> ( (Ex #j. TKey(T, G, n, K)@j & #j < #i)
+           & not (Ex G2 T2 n2 #i2. GAccept(G2, T2, n2, K)@i2 & not (#i2 = #i)) )
+       | (Ex #r. CorruptT(T)@r & #r < #i)"
+
+/* Identity hiding (secrecy proxy). A terminal reuses one identifier with every gateway it
+   connects to, and each such gateway must learn it to authenticate the terminal. So the
+   identifier is hidden from everyone except the gateways the terminal chose to send it to:
+   it leaks only if one of THOSE gateways is corrupted (at any time: identity hiding is not
+   forward secret, as in ECH / KEMTLS-PDK) or the terminal itself is. A first version of this
+   lemma excused only the gateway of the session in question and was falsified for exactly
+   that reason (identifier reused with a second, corrupted gateway). */
+lemma identity_hiding:
+  "All T G tid #i #j. SentId(T, G, tid)@i & K(tid)@j
+     ==> (Ex G2 #s #r. SentId(T, G2, tid)@s & CorruptG(G2)@r) | (Ex #r. CorruptT(T)@r)"
+
+/* Against a purely external attacker (no gateway corrupted at all) the identifier never leaks,
+   whatever the attacker does on the network, including posing as a gateway in full mode. */
+lemma identity_hiding_external:
+  "All T G tid #i #j. SentId(T, G, tid)@i & K(tid)@j
+     ==> (Ex X #r. CorruptG(X)@r) | (Ex #r. CorruptT(T)@r)"
+
+end

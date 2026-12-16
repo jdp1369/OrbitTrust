@@ -1,0 +1,50 @@
+ok       orbit_handover_v05_unbounded.spthy   state_origin (all-traces): verified (78 steps)                              12s
+ok       orbit_handover_v05_unbounded.spthy   ct_origin (all-traces): verified (23 steps)                                 13s
+ok       orbit_handover_v05_unbounded.spthy   ss_secrecy (all-traces): verified (21 steps)                                17s
+ok       orbit_handover_v05_unbounded.spthy   sig_origin (all-traces): verified (121 steps)                               23s
+ok       orbit_handover_v05_unbounded.spthy   auth_sig_origin (all-traces): verified (10 steps)                           13s
+ok       orbit_handover_v05_unbounded.spthy   accept_auth_issued (all-traces): verified (10 steps)                        14s
+ok       orbit_handover_v05_unbounded.spthy   executable_caps_applied (exists-trace): verified (22 steps)                 46s
+ok       orbit_handover_v05_unbounded.spthy   executable_boot_accept (exists-trace): verified (25 steps)                  17s
+ok       orbit_handover_v05_unbounded.spthy   epoch_key_secrecy (all-traces): verified (67 steps)                         25s
+ok       orbit_handover_v05_unbounded.spthy   terminal_auth_at_new_node (all-traces): verified (144 steps)                27s
+ok       orbit_handover_v05_unbounded.spthy   node_auth_at_terminal (all-traces): verified (64 steps)                     25s
+ok       orbit_handover_v05_unbounded.spthy   caps_issued (all-traces): verified (4 steps)                                12s
+ok       orbit_handover_v05_unbounded.spthy   no_identity_misbinding (all-traces): verified (26 steps)                    12s
+ok       orbit_phase1.spthy                   executable_pdk (exists-trace): verified (12 steps)                           9s
+ok       orbit_phase1.spthy                   executable_full (exists-trace): verified (14 steps)                          8s
+ok       orbit_phase1.spthy                   k0_secrecy_terminal (all-traces): verified (143 steps)                      28s
+ok       orbit_phase1.spthy                   k0_secrecy_gateway (all-traces): verified (187 steps)                       35s
+ok       orbit_phase1.spthy                   gateway_auth_at_terminal (all-traces): verified (135 steps)                 27s
+ok       orbit_phase1.spthy                   terminal_auth_at_gateway_injective (all-traces): verified (191 steps)       33s
+ok       orbit_phase1.spthy                   identity_hiding (all-traces): verified (676 steps)                          98s
+ok       orbit_phase1.spthy                   identity_hiding_external (all-traces): verified (676 steps)                 91s
+ok       orbit_phase3_auth.spthy              executable (exists-trace): verified (17 steps)                              12s
+ok       orbit_phase3_auth.spthy              delegation_integrity (all-traces): verified (22 steps)                       6s
+ok       orbit_phase3_auth.spthy              context_ownership (all-traces): verified (22 steps)                          6s
+ok       orbit_phase3_auth.spthy              server_binding (all-traces): verified (4 steps)                              5s
+ok       orbit_composed_p1_p5.spthy           key_shape (all-traces): verified (2 steps)                                   5s
+ok       orbit_composed_p1_p5.spthy           leak_owner (all-traces): verified (11 steps)                                13s
+ok       orbit_composed_p1_p5.spthy           state_origin (all-traces): verified (21 steps)                              10s
+ok       orbit_composed_p1_p5.spthy           ct_origin (all-traces): verified (20 steps)                                 14s
+ok       orbit_composed_p1_p5.spthy           confss_origin (all-traces): verified (11 steps)                             14s
+ok       orbit_composed_p1_p5.spthy           k0_secrecy (all-traces): verified (87 steps)                                36s
+ok       orbit_composed_p1_p5.spthy           p1_terminal_auth (all-traces): verified (229 steps)                         78s
+ok       orbit_composed_p1_p5.spthy           p1_gateway_auth (all-traces): verified (175 steps)                          65s
+ok       orbit_composed_p1_p5.spthy           ss_secrecy (all-traces): verified (143 steps)                               35s
+ok       orbit_composed_p1_p5.spthy           sig_origin (all-traces): verified (93 steps)                                21s
+ok       orbit_composed_p1_p5.spthy           executable_handshake_pdk (exists-trace): verified (19 steps)                29s
+ok       orbit_composed_p1_p5.spthy           executable_handshake_full (exists-trace): verified (20 steps)               36s
+ok       orbit_composed_p1_p5.spthy           executable_one_handover (exists-trace): verified (24 steps)                 47s
+ok       orbit_composed_p1_p5.spthy           executable_reactive_one (exists-trace): verified (32 steps)                 31s
+ok       orbit_composed_p1_p5.spthy           identity_hiding (all-traces): verified (797 steps)                         229s
+ok       orbit_composed_p1_p5.spthy           epoch_key_secrecy (all-traces): verified (149 steps)                        34s
+ok       orbit_composed_p1_p5.spthy           terminal_auth_epoch0 (all-traces): verified (8 steps)                       12s
+ok       orbit_composed_p1_p5.spthy           node_auth_epoch0 (all-traces): verified (4 steps)                           12s
+ok       orbit_composed_p1_p5.spthy           capability_integrity (all-traces): verified (207 steps)                     26s
+ok       orbit_composed_p1_p5.spthy           no_identity_misbinding (all-traces): verified (62 steps)                    14s
+ok       orbit_handover_v1.spthy              terminal_auth_at_new_node (all-traces): falsified - found trace (8 steps)     7s
+ok       orbit_handover_v02.spthy             capability_integrity (all-traces): falsified - found trace (13 steps)       10s
+ok       orbit_handover_v03_withT.spthy       no_identity_misbinding (all-traces): falsified - found trace (16 steps)     10s
+ok       orbit_phase3_insecure.spthy          context_ownership (all-traces): falsified - found trace (10 steps)           5s
+ALL AS EXPECTED

@@ -1,0 +1,215 @@
+theory OrbitHandover_v05_unbounded
+/* OrbitTrust v0.5 handover rekey, UNBOUNDED number of handovers per session.
+   Built on orbit_handover_v04_unbounded.spthy (same conservative abstractions (1)-(5)), with the
+   v0.5 changes:
+
+   N1  Per-layer authorization. sigma_T binds h(A), where A is either 'none' (empty TokSet) or an
+       issuer-signed blob <<'auth', T, sid, caps>, sig_I>. The issuer stands for the CP (SD_T on
+       acc) and for the clients (tokens on tun); both have the same structure here, so one honest
+       issuer key models both layers. The NEXT node checks the issuer signature itself.
+       Conservative: the CURRENT node forwards any A the network gives it (models AUTH_UPDATE
+       from a possibly corrupted terminal, and S_e not checking anything).
+   N4  Re-bootstrap through the gateway P_G: the previous node is P_G, the chain value is
+       h(<'boot', Ktun, r>), and r appears in the signed message. P_G accepts each (T, sid, r)
+       once (restriction BootOnce models "r greater than the last accepted r").
+
+   Main change in the lemmas: caps_issued has NO CorruptT(T) excuse (v0.4 needed it).
+
+   PROVE WITH --heuristic=s (lowercase), as for v0.4 unbounded. */
+begin
+builtins: asymmetric-encryption, symmetric-encryption, hashing, signing
+
+restriction OneKeyPerNode: "All S #i #j. NodeSetup(S)@i & NodeSetup(S)@j ==> #i = #j"
+restriction OneKeyPerTerminal: "All T #i #j. TermSetup(T)@i & TermSetup(T)@j ==> #i = #j"
+restriction OneIssuer: "All #i #j. IssuerSetup()@i & IssuerSetup()@j ==> #i = #j"
+restriction Equality: "All x y #i. Eq(x, y)@i ==> x = y"
+restriction BootOnce: "All G T sid r #i #j. Boot(G, T, sid, r)@i & Boot(G, T, sid, r)@j ==> #i = #j"
+
+rule Terminal_Setup:
+  [ Fr(~ltk) ] --[ TermSetup($T) ]-> [ !TLtk($T, ~ltk), !TPk($T, pk(~ltk)), Out(pk(~ltk)) ]
+rule Node_Setup:
+  [ Fr(~dk) ] --[ NodeSetup($S) ]-> [ !Node($S, ~dk), !NodePk($S, pk(~dk)), Out(pk(~dk)) ]
+rule Issuer_Setup:
+  [ Fr(~ik) ] --[ IssuerSetup(), IssuerKey(~ik) ]-> [ !Issuer(~ik), !IssuerPk(pk(~ik)), Out(pk(~ik)) ]
+
+/* The honest issuer (CP or a client) signs an authorization for an existing session, with
+   capabilities chosen by the attacker (public $caps: stronger than the real protocol). The blob is
+   public; P_T receives it over an authenticated channel (A-T8), modelled by the !AuthFor fact. */
+rule Issue_Auth:
+  [ !Issuer(ik), !SessPub($T, sid) ]
+  --[ Issued($T, sid, $caps), AuthIssued($T, sid, <<'auth', $T, sid, $caps>, sign(<'auth', $T, sid, $caps>, ik)>) ]->
+  [ Out(<<'auth', $T, sid, $caps>, sign(<'auth', $T, sid, $caps>, ik)>),
+    !AuthFor($T, sid, <<'auth', $T, sid, $caps>, sign(<'auth', $T, sid, $caps>, ik)>),
+    !IssuedAuth($T, sid, $caps, <<'auth', $T, sid, $caps>, sign(<'auth', $T, sid, $caps>, ik)>) ]
+
+/* Session start: Phase 1 abstracted. T shares the epoch-0 key K with S0 and the tunnel key Ktun
+   with gateway G. The session starts with NO authorization (v0.5: acc comes up before clients). */
+rule Session_Start:
+  [ Fr(~sid), Fr(~K), Fr(~Ktun), !Node(S0, dk0), !TLtk($T, ltk), !Node(G, dkG) ]
+  --[ Start($T, ~sid), TermKey($T, ~sid, S0, ~K), NodeAccepts(S0, $T, ~sid, ~K), GwStart(G, $T, ~sid) ]->
+  [ TState($T, ~sid, S0, ~K, 'none'), NState(S0, $T, ~sid, ~K), !GwSession(G, $T, ~sid, ~Ktun),
+    !TTun($T, ~sid, G, ~Ktun), !SessPub($T, ~sid), Out(~sid) ]
+
+/* P_T installs an issuer-signed authorization it received over its authenticated channel. */
+rule T_SetAuth:
+  [ TState($T, ~sid, S, K, Aold), !AuthFor($T, ~sid, A) ]
+  --[ Use($T, ~sid, Aold) ]->
+  [ TState($T, ~sid, S, K, A) ]
+
+rule T_Encap:
+  [ Fr(~ss), !NodePk(Sn, pkN) ] --[ Encap(Sn, ~ss), EncapCt(Sn, ~ss, aenc(~ss, pkN)) ]->
+  [ EncapReady(Sn, ~ss, aenc(~ss, pkN)) ]
+
+rule T_Prepos:
+  [ TState($T, ~sid, S, K, A), EncapReady(Sn, ss, ct), !TLtk($T, ltk) ]
+  --[ Use($T, ~sid, A), Prepos($T, ~sid, Sn), SignedByT($T, ~sid, Sn, ct, h(A), 'nb') ]->
+  [ TWait($T, ~sid, h(<'chain', K>), Sn, ss, A),
+    Out(<'prepos', $T, Sn, ct, A, sign(<'prepos', ~sid, Sn, ct, $T, h(A), 'nb'>, ltk)>) ]
+
+rule T_Reactive:
+  [ TState($T, ~sid, S, K, A), EncapReady(Sn, ss, ct), !TLtk($T, ltk) ]
+  --[ Use($T, ~sid, A), Reactive($T, ~sid, Sn), SignedByT($T, ~sid, Sn, ct, h(A), 'nb') ]->
+  [ TWait($T, ~sid, h(<'chain', K>), Sn, ss, A),
+    Out(<'reactive', $T, Sn, ct, A, sign(<'prepos', ~sid, Sn, ct, $T, h(A), 'nb'>, ltk)>) ]
+
+/* N4: (re-)bootstrap through the gateway, fresh counter r */
+rule T_Boot:
+  [ TState($T, ~sid, S, K, A), EncapReady(Sn, ss, ct), !TLtk($T, ltk), !TTun($T, ~sid, G, Ktun), Fr(~r) ]
+  --[ Use($T, ~sid, A), BootReq($T, ~sid, Sn, ~r), SignedByT($T, ~sid, Sn, ct, h(A), <'boot', ~r>) ]->
+  [ TWait($T, ~sid, h(<'boot', Ktun, ~r>), Sn, ss, A),
+    Out(<'boot', $T, Sn, ct, A, ~r, sign(<'prepos', ~sid, Sn, ct, $T, h(A), <'boot', ~r>>, ltk)>) ]
+
+/* Current node: forwards ANY authorization blob it is given (conservative, see header). */
+rule N_Handoff:
+  [ NState(S, T, sid, K), In(<'prepos', T, Sn, ct, A, sg>) ]
+  --[ Handoff(S, Sn, T, sid) ]->
+  [ ISL(S, Sn, <T, sid, ct, h(<'chain', K>), sg, A, 'nb'>) ]
+
+rule N_ReactiveRelease:
+  [ NState(S, T, sid, K), !TPk(T, pkT), In(<'reactive', T, Sn, ct, A, sg>) ]
+  --[ Eq(verify(sg, <'prepos', sid, Sn, ct, T, h(A), 'nb'>, pkT), true), Handoff(S, Sn, T, sid) ]->
+  [ ISL(S, Sn, <T, sid, ct, h(<'chain', K>), sg, A, 'nb'>) ]
+
+rule G_BootRelease:
+  [ !GwSession(G, T, sid, Ktun), !TPk(T, pkT), In(<'boot', T, Sn, ct, A, r, sg>) ]
+  --[ Eq(verify(sg, <'prepos', sid, Sn, ct, T, h(A), <'boot', r>>, pkT), true), Boot(G, T, sid, r),
+      Handoff(G, Sn, T, sid) ]->
+  [ ISL(G, Sn, <T, sid, ct, h(<'boot', Ktun, r>), sg, A, <'boot', r>>) ]
+
+rule Corrupt_Terminal:
+  [ !TLtk(T, ltk) ] --[ CorruptT(T) ]-> [ Out(ltk) ]
+rule Corrupt_Node:
+  [ !Node(S, dk) ] --[ Corrupt(S) ]-> [ !Compromised(S), Out(dk) ]
+rule Leak_Session:
+  [ !Compromised(S), NState(S, T, sid, K) ] --[ Leak(S, sid) ]-> [ Out(K) ]
+rule Leak_Tunnel:
+  [ !Compromised(G), !GwSession(G, T, sid, Ktun) ] --[ LeakTun(G, sid) ]-> [ Out(Ktun) ]
+rule Corrupt_Handoff:
+  [ !Compromised(S), In(<Sn, T, sid, ct, c, sg, A, b>) ]
+  --[ FakeHandoff(S, Sn) ]->
+  [ ISL(S, Sn, <T, sid, ct, c, sg, A, b>) ]
+
+/* Next node, v0.5 Alg. 5.3 steps 2-3: verify sigma_T over h(A), then the ISSUER signature on A;
+   capabilities only from an issuer-signed A. The empty authorization gives no capabilities.
+   Issuer-signature verification is abstracted as "A is exactly a blob the issuer issued"
+   (!IssuedAuth). This is the standard symbolic abstraction of verification under an honest key,
+   and it is justified inside this model by lemma auth_sig_origin: the only issuer signatures
+   that exist (that the attacker can know) are issued ones. */
+rule N_Accept_Auth:
+  [ ISL(S, Sn, <T, sid, aenc(ss, pk(dk)), c, sg, A, b>), !Node(Sn, dk), !TPk(T, pkT), !IssuedAuth(T, sid, caps, A) ]
+  --[ Eq(verify(sg, <'prepos', sid, Sn, aenc(ss, pk(dk)), T, h(A), b>, pkT), true),
+      AcceptSig(T, sid, Sn, aenc(ss, pk(dk)), h(A), b), AuthAccepted(Sn, T, sid, caps) ]->
+  [ NPending(Sn, T, sid, h(<ss, c, Sn, T, aenc(ss, pk(dk))>), caps) ]
+
+rule N_Accept_None:
+  [ ISL(S, Sn, <T, sid, aenc(ss, pk(dk)), c, sg, 'none', b>), !Node(Sn, dk), !TPk(T, pkT) ]
+  --[ Eq(verify(sg, <'prepos', sid, Sn, aenc(ss, pk(dk)), T, h('none'), b>, pkT), true),
+      AcceptSig(T, sid, Sn, aenc(ss, pk(dk)), h('none'), b) ]->
+  [ NPending(Sn, T, sid, h(<ss, c, Sn, T, aenc(ss, pk(dk))>), 'nocaps') ]
+
+rule T_Confirm:
+  let Kn = h(<ss, c, Sn, $T, aenc(ss, pkN)>) in
+  [ TWait($T, ~sid, c, Sn, ss, A), !NodePk(Sn, pkN) ]
+  --[ Use($T, ~sid, A), TermKey($T, ~sid, Sn, Kn) ]->
+  [ TState($T, ~sid, Sn, Kn, A), TAwait($T, ~sid, Sn, Kn), Out(<'confirm', h(<'cT', ~sid, Kn>)>) ]
+
+rule N_Confirm:
+  [ NPending(Sn, T, sid, Kn, caps), In(<'confirm', h(<'cT', sid, Kn>)>) ]
+  --[ NodeAccepts(Sn, T, sid, Kn), NodeCaps(Sn, T, sid, caps) ]->
+  [ NState(Sn, T, sid, Kn), Out(h(<'cS', sid, Kn>)) ]
+
+rule T_Final:
+  [ TAwait($T, ~sid, Sn, Kn), In(h(<'cS', ~sid, Kn>)) ] --[ TermAccepts($T, ~sid, Sn, Kn) ]-> [ ]
+
+/* ---------- invariant (by induction) and helper lemmas ---------- */
+/* The authorization a terminal holds is either 'none' or a blob the issuer issued for exactly
+   this terminal and session. Without this the prover does not know what the A inside the
+   terminal's PREPOS output can be, and backward search on K(ss) never ends. */
+lemma state_origin [sources]:
+  "All T sid A #i. Use(T, sid, A)@i ==> (Ex #j. Start(T, sid)@j & #j < #i)
+     & ((A = 'none') | (Ex #k. AuthIssued(T, sid, A)@k & #k < #i))"
+
+lemma ct_origin [reuse]:
+  "All T sid Sn ct ha b #i. SignedByT(T, sid, Sn, ct, ha, b)@i ==> Ex ss #j. EncapCt(Sn, ss, ct)@j & #j < #i"
+
+lemma ss_secrecy [reuse]:
+  "All Sn ss #i #j. Encap(Sn, ss)@i & K(ss)@j ==> Ex #r. Corrupt(Sn)@r"
+
+lemma sig_origin [reuse]:
+  "All T sid Sn ct ha b #i. AcceptSig(T, sid, Sn, ct, ha, b)@i
+     ==> (Ex #j. SignedByT(T, sid, Sn, ct, ha, b)@j) | (Ex #r. CorruptT(T)@r)"
+
+/* Any issuer signature the attacker knows was issued (the issuer key never leaves !Issuer). */
+lemma auth_sig_origin [reuse]:
+  "All T sid caps ik #i #k. K(sign(<'auth', T, sid, caps>, ik))@i & IssuerKey(ik)@k
+     ==> Ex #j. Issued(T, sid, caps)@j & #j < #i"
+
+tactic: authfirst
+presort: s
+prio:
+  regex "KU\( sign\(<'auth'"
+prio:
+  regex "AuthAccepted\(|NPending\(|!Issuer\(|IssuerKey\("
+deprio:
+  regex "ISL\(|NState\(|TState\(|TWait\("
+
+/* Capabilities are accepted only from an issued authorization (at the point of acceptance). */
+lemma accept_auth_issued [reuse, heuristic={authfirst}]:
+  "All Sn T sid caps #i. AuthAccepted(Sn, T, sid, caps)@i ==> Ex #j. Issued(T, sid, caps)@j & #j < #i"
+
+/* ---------- sanity ---------- */
+lemma executable_one_handover:
+  exists-trace "Ex T sid S1 K1 #p #b. Prepos(T, sid, S1)@p & TermAccepts(T, sid, S1, K1)@b & #p < #b
+     & not (Ex X #x. Corrupt(X)@x) & not (Ex Y #y. CorruptT(Y)@y)"
+
+lemma executable_caps_applied:
+  exists-trace "Ex T sid S1 c #k. NodeCaps(S1, T, sid, c)@k & not (c = 'nocaps')
+     & not (Ex X #x. Corrupt(X)@x) & not (Ex Y #y. CorruptT(Y)@y)"
+
+lemma executable_boot_accept:
+  exists-trace "Ex T sid S1 ct ha r G #g #a. Boot(G, T, sid, r)@g & AcceptSig(T, sid, S1, ct, ha, <'boot', r>)@a
+     & not (Ex X #x. Corrupt(X)@x) & not (Ex Y #y. CorruptT(Y)@y)"
+
+/* ---------- security ---------- */
+lemma epoch_key_secrecy:
+  "All T sid Sn K #i #j. TermKey(T, sid, Sn, K)@i & K(K)@j ==> Ex #r. Corrupt(Sn)@r"
+
+lemma terminal_auth_at_new_node:
+  "All Sn T sid K #i. NodeAccepts(Sn, T, sid, K)@i
+     ==> (Ex #j. TermKey(T, sid, Sn, K)@j) | (Ex #r. Corrupt(Sn)@r) | (Ex #r. CorruptT(T)@r)"
+
+lemma node_auth_at_terminal:
+  "All T sid Sn K #i. TermAccepts(T, sid, Sn, K)@i
+     ==> (Ex #j. NodeAccepts(Sn, T, sid, K)@j & #j < #i) | (Ex #r. Corrupt(Sn)@r)"
+
+/* v0.5: capabilities a node applies were issued by the CP / a client for this terminal and
+   session. No excuse for a corrupted terminal (v0.4's capability_integrity needed one). */
+lemma caps_issued [heuristic={authfirst}]:
+  "All Sn T sid c #i. NodeCaps(Sn, T, sid, c)@i & not (c = 'nocaps')
+     ==> (Ex #j. Issued(T, sid, c)@j & #j < #i)"
+
+lemma no_identity_misbinding:
+  "All Sn A T sid sid2 K #i #j. NodeAccepts(Sn, A, sid2, K)@i & TermKey(T, sid, Sn, K)@j
+     ==> (A = T) | (Ex #r. Corrupt(Sn)@r)"
+
+end

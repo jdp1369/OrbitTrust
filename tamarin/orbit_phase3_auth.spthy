@@ -1,0 +1,98 @@
+theory OrbitPhase3_auth
+/* OrbitTrust Phase 3: delegation (Algorithms 3.1-3.3), variant: auth.
+   The client C signs a token naming the terminal proxy, gateway proxy, outer context ctx and
+   its nonce nu, the capabilities, and H(b) for the inner session's exporter b. Proxies enable
+   capabilities after checking the signature and that ctx/nu exist. The server checks H(b).
+   The inner TLS session is abstract: C and Srv share a fresh exporter ~b over a secure channel. */
+begin
+builtins: signing, hashing
+
+restriction Equality: "All x y #i. Eq(x, y)@i ==> x = y"
+restriction OneClientKey: "All C #i #j. ClientSetup(C)@i & ClientSetup(C)@j ==> #i = #j"
+
+rule Client_Setup:
+  [ Fr(~skC) ] --[ ClientSetup($C) ]-> [ !CLtk($C, ~skC), !CPk($C, pk(~skC)), Out(pk(~skC)) ]
+
+rule Corrupt_Client:
+  [ !CLtk(C, sk) ] --[ CorruptC(C) ]-> [ Out(sk) ]
+
+/* Abstract inner QUIC/TLS session between C and Srv; b = exporter("orbittrust-binding") */
+rule Inner_Session:
+  [ Fr(~b), Fr(~isid) ] --[ Inner($C, $Srv, ~isid, ~b) ]->
+  [ CInner($C, $Srv, ~isid, ~b), SInner($Srv, $C, ~isid, ~b) ]
+
+/* Client opens a context over a server-authenticated connection to P_T. */
+rule C_Open:
+  [ CInner($C, Srv, isid, b), Fr(~conn) ]
+  --[ OpenReq($C, $T, ~conn) ]->
+  [ CWaitCtx($C, Srv, isid, b, $T, ~conn), ConnReq($T, ~conn) ]
+
+/* P_T answers on the same connection; only that client receives (ctx, nu). */
+rule T_Open:
+  [ ConnReq(T, conn), Fr(~ctx), Fr(~nu) ]
+  --[ CtxOpened(T, ~ctx, ~nu, conn) ]->
+  [ !Ctx(T, ~ctx, ~nu, conn), !TunCtx(T, $G, ~ctx, ~nu, conn), ConnReply(T, conn, ~ctx, ~nu) ]
+
+rule C_GetCtx:
+  [ CWaitCtx(C, Srv, isid, b, T, conn), ConnReply(T, conn, ctx, nu) ]
+  -->
+  [ CHaveCtx(C, Srv, isid, b, T, ctx, nu, conn) ]
+
+/* The attacker is also a client: it can open its own contexts at any proxy. */
+rule A_Open:
+  [ Fr(~conn), Fr(~ctx), Fr(~nu) ]
+  --[ CtxOpened($T, ~ctx, ~nu, ~conn), AttackerConn(~conn) ]->
+  [ !Ctx($T, ~ctx, ~nu, ~conn), !TunCtx($T, $G, ~ctx, ~nu, ~conn), Out(<~conn, ~ctx, ~nu>) ]
+
+/* Algorithm 3.1: issue */
+rule C_Delegate:
+  let tok = <'tok', T, $G, ctx, nu, $caps, h(b), ~nC> in
+  [ CHaveCtx(C, Srv, isid, b, T, ctx, nu, conn), !CLtk(C, skC), Fr(~nC) ]
+  --[ Issue(C, T, ctx, nu, $caps, conn), IssueTok(C, isid, tok) ]->
+  [ CDelegated(C, Srv, isid, tok), Out(<'delegate', C, tok, sign(tok, skC)>) ]
+
+/* Algorithm 3.2 at the terminal proxy */
+rule T_Accept:
+  let tok = <'tok', T, G, ctx, nu, caps, hb, nC> in
+  [ In(<'delegate', C, tok, sg>), !CPk(C, pkC), !Ctx(T, ctx, nu, conn) ]
+  --[ Eq(verify(sg, tok, pkC), true), ProxyEnable(T, C, ctx, nu, caps, conn) ]->
+  [ Out(<'fwd', T, G, C, tok, sg>) ]
+
+/* Algorithm 3.2 at the gateway proxy; P_T announced (ctx, nu) over the authenticated tunnel */
+rule G_Accept:
+  let tok = <'tok', T, G, ctx, nu, caps, hb, nC> in
+  [ In(<'fwd', T, G, C, tok, sg>), !CPk(C, pkC), !TunCtx(T, G, ctx, nu, conn) ]
+  --[ Eq(verify(sg, tok, pkC), true), ProxyEnable(G, C, ctx, nu, caps, conn) ]->
+  [ ]
+
+/* Algorithm 3.3 (v0.4.1 fix P6): the inner frame carries the token itself, not only H(Tok) */
+rule C_TellServer:
+  [ CDelegated(C, Srv, isid, tok) ] --> [ InnerFrame(Srv, C, isid, tok) ]
+
+rule S_Check:
+  let tok = <'tok', T, G, ctx, nu, caps, hb, nC> in
+  [ SInner(Srv, C, isid, b), InnerFrame(Srv, C, isid, tok) ]
+  --[ Eq(hb, h(b)), SrvRecord(Srv, C, isid, tok) ]->
+  [ ]
+
+lemma executable:
+  exists-trace "Ex T G C ctx nu caps conn #i #j. ProxyEnable(T, C, ctx, nu, caps, conn)@i
+     & ProxyEnable(G, C, ctx, nu, caps, conn)@j & not (#i = #j)
+     & (Ex Srv isid tok #k. SrvRecord(Srv, C, isid, tok)@k)
+     & not (Ex X #x. CorruptC(X)@x)"
+
+/* Proxies apply exactly the capabilities, context and nonce the client signed */
+lemma delegation_integrity:
+  "All P C ctx nu caps conn #i. ProxyEnable(P, C, ctx, nu, caps, conn)@i
+     ==> (Ex T conn2 #j. Issue(C, T, ctx, nu, caps, conn2)@j) | (Ex #r. CorruptC(C)@r)"
+
+/* V13: a proxy applies C's delegation only to a context that C itself opened */
+lemma context_ownership:
+  "All P C ctx nu caps conn #i. ProxyEnable(P, C, ctx, nu, caps, conn)@i
+     ==> (Ex T #j. OpenReq(C, T, conn)@j) | (Ex #r. CorruptC(C)@r)"
+
+/* The server records a delegation only if its client issued it for THIS inner session */
+lemma server_binding:
+  "All Srv C isid tok #i. SrvRecord(Srv, C, isid, tok)@i ==> Ex #j. IssueTok(C, isid, tok)@j"
+
+end

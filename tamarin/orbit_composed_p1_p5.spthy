@@ -1,0 +1,300 @@
+theory OrbitComposed_P1_P5
+/* P4 (symbolic): Phase 1 outer handshake (PDK + full mode, X25519 omitted = quantum attacker)
+   COMPOSED with the unbounded Phase 5 handover rekey (anchor mode: the Phase 1 gateway is the
+   epoch-0 node). The idealised Session_Start of the Phase 5 models is replaced by the real
+   handshake. Key separation (fix P8): each node has a Phase 1 identity KEM key (in its DA
+   certificate) and a separate Phase 5 node KEM key (in the schedule); corrupting a node reveals
+   both. The client-authorised capability set is carried in the MAC'd Finished message.
+   Phase 5 rules and lemmas are copied unchanged from orbit_handover_v04_unbounded.spthy.
+   PROVE WITH --heuristic=s. */
+begin
+builtins: asymmetric-encryption, symmetric-encryption, hashing, signing
+
+restriction Equality: "All x y #i. Eq(x, y)@i ==> x = y"
+restriction OneDA: "All #i #j. DASetup()@i & DASetup()@j ==> #i = #j"
+restriction OneKeyPerNode: "All S #i #j. NodeSetup(S)@i & NodeSetup(S)@j ==> #i = #j"
+restriction OneKeyPerTerminal: "All T #i #j. TermSetup(T)@i & TermSetup(T)@j ==> #i = #j"
+
+rule DA_Setup:
+  [ Fr(~skDA) ] --[ DASetup() ]-> [ !DA(~skDA), !DAPk(pk(~skDA)), Out(pk(~skDA)) ]
+
+rule Node_Setup:
+  let cert = sign(<'certG', $S, pk(~dkG)>, skDA) in
+  [ Fr(~dk), Fr(~dkG), !DA(skDA) ]
+  --[ NodeSetup($S) ]->
+  [ !Node($S, ~dk), !NodePk($S, pk(~dk)), Out(pk(~dk)),
+    !Gw($S, ~dkG, cert), !GwCert($S, pk(~dkG)), Out(<$S, pk(~dkG), cert>) ]
+
+rule Terminal_Setup:
+  [ Fr(~ltk), Fr(~dkT), Fr(~tid) ]
+  --[ TermSetup($T) ]->
+  [ !TLtk($T, ~ltk), !TPk($T, pk(~ltk)), Out(pk(~ltk)),
+    !Term($T, ~tid, ~dkT), !CertDB(~tid, $T, pk(~dkT)), Out(pk(~dkT)) ]
+
+rule Corrupt_Terminal:
+  [ !TLtk(T, ltk), !Term(T, tid, dkT) ] --[ CorruptT(T) ]-> [ Out(<ltk, tid, dkT>) ]
+rule Corrupt_Node:
+  [ !Node(S, dk), !Gw(S, dkG, cert) ] --[ Corrupt(S) ]-> [ !Compromised(S), Out(<dk, dkG>) ]
+rule Leak_Session:
+  [ !Compromised(S), NState(S, T, sid, h(x), caps) ] --[ Leak(S, sid), LeakK(h(x)), LeakFrom(S, h(x)) ]-> [ Out(h(x)) ]
+rule Corrupt_Handoff:
+  [ !Compromised(S), In(<Sn, T, sid, ct, c, sg, ht, caps>) ]
+  --[ FakeHandoff(S, Sn) ]->
+  [ ISL(S, Sn, <T, sid, ct, c, sg, ht, caps>) ]
+
+/* ================= Phase 1 ================= */
+/* ---------------- PDK mode (Algorithm 1.1) ---------------- */
+rule T_PDK_1:
+  let ctG = aenc(~ssG, ekG)
+      m1  = <'pdk1', pk(~dkE), ctG, senc(<'id', tid>, h(<'ot-id', ~ssG>)), ~nT>
+  in
+  [ !Term($T, tid, dkT), !GwCert(G, ekG), Fr(~dkE), Fr(~ssG), Fr(~nT) ]
+  --[ ModePDK(~nT), TStart($T, G, ~nT), SentId($T, G, tid) ]->
+  [ T_PDK_W1($T, tid, dkT, G, ~dkE, ~ssG, ~nT, m1, $caps), Out(m1) ]
+
+/* v0.4.1 fix P5: ct_eph is sent in the clear (the terminal needs it to derive the handshake
+   key); only ct_T and n_G are encrypted. */
+rule G_PDK_2:
+  let m1  = <'pdk1', ekE, aenc(ssG, pk(dkG)), senc(<'id', tid>, h(<'ot-id', ssG>)), nT>
+      hk  = h(<'ot-hs', ~ssE, ssG>)
+      m2  = <'pdk2', aenc(~ssE, ekE), senc(<aenc(~ssT, ekT), ~nG>, hk)>
+      tr  = <m1, m2>
+      K0  = h(<'ot-k0', ~ssE, ~ssT, ssG, tr>)
+  in
+  [ !Gw($G, dkG, cert), In(m1), !CertDB(tid, T, ekT), Fr(~ssE), Fr(~ssT), Fr(~nG) ]
+  --[ GRecvId($G, T, tid) ]->
+  [ G_FinWait($G, T, nT, K0, tr), Out(m2) ]
+
+rule T_PDK_3:
+  let hk = h(<'ot-hs', ssE, ssG>)
+      m2 = <'pdk2', aenc(ssE, pk(dkE)), senc(<aenc(ssT, pk(dkT)), nG>, hk)>
+      tr = <m1, m2>
+      K0 = h(<'ot-k0', ssE, ssT, ssG, tr>)
+  in
+  [ T_PDK_W1($T, tid, dkT, G, dkE, ssG, ~nT, m1, $caps), In(m2) ]
+  --[ TKey($T, G, ~nT, K0), TermKey($T, ~nT, G, K0), TermCaps($T, ~nT, $caps) ]->
+  [ T_FinWait($T, G, ~nT, K0, tr, $caps), Out(<'finT', $caps, h(<'ot-fin-T', K0, tr, $caps>)>) ]
+
+/* ---------------- Full mode (Algorithm 1.2, V3) ---------------- */
+rule T_Full_1:
+  let m1 = <'full1', pk(~dkE), ~nT> in
+  [ !Term($T, tid, dkT), Fr(~dkE), Fr(~nT) ]
+  --[ ModeFull(~nT) ]->
+  [ T_Full_W1($T, tid, dkT, ~dkE, ~nT, m1, $caps), Out(m1) ]
+
+rule G_Full_2:
+  let m1  = <'full1', ekE, nT>
+      m2  = <'full2', aenc(~ssE, ekE), ~nG, senc(<$G, pk(dkG), cert>, h(<'ot-hs1', ~ssE>))>
+  in
+  [ !Gw($G, dkG, cert), In(m1), Fr(~ssE), Fr(~nG) ]
+  -->
+  [ G_Full_W2($G, dkG, ~ssE, nT, m1, m2), Out(m2) ]
+
+rule T_Full_3:
+  let m2  = <'full2', aenc(ssE, pk(dkE)), nG, senc(<G, ekG, cert>, h(<'ot-hs1', ssE>))>
+      hs2 = h(<'ot-hs2', ssE, ~ssG>)
+      m3  = <'full3', aenc(~ssG, ekG), senc(<'id', tid>, hs2)>
+  in
+  [ T_Full_W1(T, tid, dkT, dkE, nT, m1, caps), In(m2), Fr(~ssG), !DAPk(pkDA) ]
+  --[ Eq(verify(cert, <'certG', G, ekG>, pkDA), true), TStart(T, G, nT), SentId(T, G, tid) ]->
+  [ T_Full_W3(T, tid, dkT, G, ssE, ~ssG, nT, m1, m2, m3, caps), Out(m3) ]
+
+rule G_Full_4:
+  let m3  = <'full3', aenc(ssG, pk(dkG)), senc(<'id', tid>, h(<'ot-hs2', ssE, ssG>))>
+      m4  = <'full4', senc(aenc(~ssT, ekT), h(<'ot-hs2', ssE, ssG>))>
+      tr  = <m1, m2, m3, m4>
+      K0  = h(<'ot-k0', ssE, ~ssT, ssG, tr>)
+  in
+  [ G_Full_W2(G, dkG, ssE, nT, m1, m2), In(m3), !CertDB(tid, T, ekT), Fr(~ssT) ]
+  --[ GRecvId(G, T, tid) ]->
+  [ G_FinWait(G, T, nT, K0, tr), Out(m4) ]
+
+rule T_Full_5:
+  let m4 = <'full4', senc(aenc(ssT, pk(dkT)), h(<'ot-hs2', ssE, ssG>))>
+      tr = <m1, m2, m3, m4>
+      K0 = h(<'ot-k0', ssE, ssT, ssG, tr>)
+  in
+  [ T_Full_W3($T, tid, dkT, G, ssE, ssG, ~nT, m1, m2, m3, $caps), In(m4) ]
+  --[ TKey($T, G, ~nT, K0), TermKey($T, ~nT, G, K0), TermCaps($T, ~nT, $caps) ]->
+  [ T_FinWait($T, G, ~nT, K0, tr, $caps), Out(<'finT', $caps, h(<'ot-fin-T', K0, tr, $caps>)>) ]
+
+/* ---------------- Finished messages (both modes) ---------------- */
+rule G_Fin:
+  [ G_FinWait(G, T, nT, K0, tr), In(<'finT', caps, h(<'ot-fin-T', K0, tr, caps>)>) ]
+  --[ GAccept(G, T, nT, K0), NodeAccepts(G, T, nT, K0), NodeAccepts1(G, T, nT, K0), NodeCaps(G, T, nT, caps) ]->
+  [ NState(G, T, nT, K0, caps), Out(<'finG', h(<'ot-fin-G', K0, tr>)>) ]
+
+rule T_Fin:
+  [ T_FinWait($T, G, ~nT, K0, tr, $caps), In(<'finG', h(<'ot-fin-G', K0, tr>)>) ]
+  --[ TAccept($T, G, ~nT, K0), TermAccepts($T, ~nT, G, K0), TermAccepts1($T, ~nT, G, K0), Start($T, ~nT, $caps) ]->
+  [ TState($T, ~nT, G, K0, $caps) ]
+
+
+/* ================= Phase 5 (unchanged) ================= */
+/* Encapsulation is its own step, so a KEM secret's origin does not depend on terminal state */
+rule T_Encap:
+  [ Fr(~ss), !NodePk(Sn, pkN) ] --[ Encap(Sn, ~ss), EncapCt(Sn, ~ss, aenc(~ss, pkN)) ]->
+  [ EncapReady(Sn, ~ss, aenc(~ss, pkN)) ]
+
+rule T_Prepos:
+  [ TState($T, ~sid, S, K, $caps), EncapReady(Sn, ss, ct), !TLtk($T, ltk) ]
+  --[ Use($T, ~sid, $caps), Prepos($T, ~sid, Sn), SignedByT($T, ~sid, Sn, ct, h($caps)) ]->
+  [ TWait($T, ~sid, S, K, Sn, ss, $caps),
+    Out(<'prepos', $T, Sn, ct, sign(<'prepos', ~sid, Sn, ct, $T, h($caps)>, ltk)>) ]
+
+rule T_Reactive:
+  [ TState($T, ~sid, S, K, $caps), EncapReady(Sn, ss, ct), !TLtk($T, ltk) ]
+  --[ Use($T, ~sid, $caps), Reactive($T, ~sid, Sn), SignedByT($T, ~sid, Sn, ct, h($caps)) ]->
+  [ TWait($T, ~sid, S, K, Sn, ss, $caps),
+    Out(<'reactive', $T, Sn, ct, $caps, sign(<'prepos', ~sid, Sn, ct, $T, h($caps)>, ltk)>) ]
+
+rule N_Handoff:
+  [ NState(S, T, sid, K, caps), In(<'prepos', T, Sn, ct, sg>) ]
+  --[ Handoff(S, Sn, T, sid) ]->
+  [ ISL(S, Sn, <T, sid, ct, h(<'chain', K>), sg, h(caps), caps>) ]
+
+rule N_ReactiveRelease:
+  [ NState(S, T, sid, K, caps), !TPk(T, pkT), In(<'reactive', T, Sn, ct, caps, sg>) ]
+  --[ Eq(verify(sg, <'prepos', sid, Sn, ct, T, h(caps)>, pkT), true), Handoff(S, Sn, T, sid) ]->
+  [ ISL(S, Sn, <T, sid, ct, h(<'chain', K>), sg, h(caps), caps>) ]
+
+
+rule N_Accept:
+  [ ISL(S, Sn, <T, sid, aenc(ss, pk(dk)), c, sg, h(caps), caps>), !Node(Sn, dk), !TPk(T, pkT) ]
+  --[ Eq(verify(sg, <'prepos', sid, Sn, aenc(ss, pk(dk)), T, h(caps)>, pkT), true),
+      AcceptSig(T, sid, Sn, aenc(ss, pk(dk)), h(caps)) ]->
+  [ NPending(Sn, T, sid, h(<ss, c, Sn, T, aenc(ss, pk(dk))>), caps) ]
+
+rule T_Confirm:
+  let Kn = h(<ss, h(<'chain', K>), Sn, $T, aenc(ss, pkN)>) in
+  [ TWait($T, ~sid, S, K, Sn, ss, $caps), !NodePk(Sn, pkN) ]
+  --[ Use($T, ~sid, $caps), TermKey($T, ~sid, Sn, Kn), ConfSS(Sn, ss) ]->
+  [ TState($T, ~sid, Sn, Kn, $caps), TAwait($T, ~sid, Sn, Kn), Out(<'confirm', h(<'cT', ~sid, Kn>)>) ]
+
+rule N_Confirm:
+  [ NPending(Sn, T, sid, Kn, caps), In(<'confirm', h(<'cT', sid, Kn>)>) ]
+  --[ NodeAccepts(Sn, T, sid, Kn), NodeAccepts5(Sn, T, sid, Kn), NodeCaps(Sn, T, sid, caps) ]->
+  [ NState(Sn, T, sid, Kn, caps), Out(h(<'cS', sid, Kn>)) ]
+
+rule T_Final:
+  [ TAwait($T, ~sid, Sn, Kn), In(h(<'cS', ~sid, Kn>)) ] --[ TermAccepts($T, ~sid, Sn, Kn), TermAccepts5($T, ~sid, Sn, Kn) ]-> [ ]
+
+/* ---------- invariant (by induction) and helper lemmas ---------- */
+/* Proof-search tactic for the two authentication lemmas (affects only the search order, never
+   soundness). The proofs follow where the CONFIRM message came from: the honest key holder, or an
+   attacker who knows the key, hence the KEM secret, hence a corrupted node. The terminal's state
+   Only the signature-origin case split is taken early; other helper-lemma formulas are left to
+   the end, otherwise each instantiation spawns new ones. Node-side history (ISL, NState) and the
+   terminal's TWait chain are not needed and are solved last. */
+tactic: auth
+presort: s
+prio:
+  regex "SignedByT\(.*CorruptT"
+prio:
+  regex "G_FinWait\(|T_FinWait\(|NPending\(|!Compromised\("
+prio:
+  regex "!NodePk\(|SignedByT\(|EncapReady\(|!TLtk\(|!TPk\(|TState\("
+prio:
+  regex "!KU\( h\(<'c[TS]'"
+prio:
+  regex "!KU\( ~|!KU\( h\(<~"
+prio:
+  regex "!KU\("
+deprio:
+  regex "∥|∃|TWait\(|ISL\(|NState\("
+
+/* Every session key a node holds is a KDF (hash) output, never a raw secret. Leak_Session is
+   written to match only hash-shaped keys, which loses no behaviour: this lemma checks that every
+   NState key really is a hash. Without it the prover keeps asking whether a leaked session key
+   could equal a KEM secret or private key. */
+lemma key_shape [reuse]:
+  "All K #i. LeakK(K)@i ==> Ex x. K = h(x)"
+
+/* A rekeyed session key h(ss, c, Sn, T, ct) is held (and so can be leaked) only by node Sn */
+lemma leak_owner [reuse]:
+  "All S ss c Sn T pkN #i. LeakFrom(S, h(<ss, c, Sn, T, aenc(ss, pkN)>))@i ==> S = Sn"
+
+lemma state_origin [sources]:
+  "All T sid caps #i. Use(T, sid, caps)@i ==> Ex #j. Start(T, sid, caps)@j & #j < #i"
+
+lemma ct_origin [reuse]:
+  "All T sid Sn ct hc #i. SignedByT(T, sid, Sn, ct, hc)@i ==> Ex ss #j. EncapCt(Sn, ss, ct)@j & #j < #i"
+
+/* The KEM secret a terminal confirms with always comes from its own encapsulation to that node */
+lemma confss_origin [reuse]:
+  "All Sn ss #i. ConfSS(Sn, ss)@i ==> Ex #j. Encap(Sn, ss)@j & #j < #i"
+
+/* Phase 1 key secrecy, re-proven inside the composition (epoch 0) */
+lemma k0_secrecy [reuse]:
+  "All T G n K #i #j. TKey(T, G, n, K)@i & K(K)@j ==> Ex #r. Corrupt(G)@r"
+
+/* Phase 1 mutual authentication, re-proven inside the composition (epoch 0) */
+lemma p1_terminal_auth [reuse]:
+  "All G T n K #i. GAccept(G, T, n, K)@i
+     ==> (Ex #j. TKey(T, G, n, K)@j & #j < #i) | (Ex #r. CorruptT(T)@r)"
+
+lemma p1_gateway_auth [reuse]:
+  "All T G n K #i. TAccept(T, G, n, K)@i
+     ==> (Ex #j. GAccept(G, T, n, K)@j & #j < #i) | (Ex #r. Corrupt(G)@r)"
+
+lemma ss_secrecy [reuse]:
+  "All Sn ss #i #j. Encap(Sn, ss)@i & K(ss)@j ==> Ex #r. Corrupt(Sn)@r"
+
+lemma sig_origin [reuse]:
+  "All T sid Sn ct hc #i. AcceptSig(T, sid, Sn, ct, hc)@i
+     ==> (Ex #j. SignedByT(T, sid, Sn, ct, hc)@j) | (Ex #r. CorruptT(T)@r)"
+
+/* ---------- sanity: every rule is reachable (rules are generic in the epoch) ---------- */
+lemma executable_one_handover:
+  exists-trace "Ex T sid S1 K1 #a #b. NodeAccepts(S1, T, sid, K1)@a & TermAccepts(T, sid, S1, K1)@b
+     & not (Ex X #x. Corrupt(X)@x) & not (Ex Y #y. CorruptT(Y)@y)"
+
+lemma executable_reactive_one:
+  exists-trace "Ex T sid S1 K1 #a #b #r. NodeAccepts(S1, T, sid, K1)@a & TermAccepts(T, sid, S1, K1)@b
+     & Reactive(T, sid, S1)@r & not (Ex X #x. Corrupt(X)@x) & not (Ex Y #y. CorruptT(Y)@y)"
+
+/* ---------- Phase 1 properties re-checked inside the composition ---------- */
+lemma executable_handshake_pdk:
+  exists-trace "Ex T G n K #i #m. TermAccepts(T, n, G, K)@i & ModePDK(n)@m
+     & not (Ex X #x. Corrupt(X)@x) & not (Ex Y #y. CorruptT(Y)@y)"
+
+lemma executable_handshake_full:
+  exists-trace "Ex T G n K #i #m. TermAccepts(T, n, G, K)@i & ModeFull(n)@m
+     & not (Ex X #x. Corrupt(X)@x) & not (Ex Y #y. CorruptT(Y)@y)"
+
+lemma identity_hiding:
+  "All T G tid #i #j. SentId(T, G, tid)@i & K(tid)@j
+     ==> (Ex G2 #s #r. SentId(T, G2, tid)@s & Corrupt(G2)@r) | (Ex #r. CorruptT(T)@r)"
+
+lemma epoch_key_secrecy [reuse]:
+  "All T sid Sn K #i #j. TermKey(T, sid, Sn, K)@i & K(K)@j ==> Ex #r. Corrupt(Sn)@r"
+
+/* Authentication, split by where acceptance happens. Epoch 0 (end of Phase 1): verified.
+   Rekeys (Phase 5): verified in orbit_handover_v04_unbounded.spthy; here OPEN (the precomputed
+   case analysis for N_Accept recurses through earlier handovers and exhausts memory). These two
+   lemmas are deliberately NOT [reuse], so no other proof depends on them. */
+lemma terminal_auth_epoch0 [reuse]:
+  "All Sn T sid K #i. NodeAccepts1(Sn, T, sid, K)@i
+     ==> (Ex #j. TermKey(T, sid, Sn, K)@j) | (Ex #r. Corrupt(Sn)@r) | (Ex #r. CorruptT(T)@r)"
+
+lemma terminal_auth_rekey [heuristic={auth}]:
+  "All Sn T sid K #i. NodeAccepts5(Sn, T, sid, K)@i
+     ==> (Ex #j. TermKey(T, sid, Sn, K)@j) | (Ex #r. Corrupt(Sn)@r) | (Ex #r. CorruptT(T)@r)"
+
+lemma node_auth_epoch0 [reuse]:
+  "All T sid Sn K #i. TermAccepts1(T, sid, Sn, K)@i
+     ==> (Ex #j. NodeAccepts(Sn, T, sid, K)@j & #j < #i) | (Ex #r. Corrupt(Sn)@r)"
+
+lemma node_auth_rekey [heuristic={auth}]:
+  "All T sid Sn K #i. TermAccepts5(T, sid, Sn, K)@i
+     ==> (Ex #j. NodeAccepts(Sn, T, sid, K)@j & #j < #i) | (Ex #r. Corrupt(Sn)@r)"
+
+lemma capability_integrity:
+  "All Sn T sid c #i. NodeCaps(Sn, T, sid, c)@i
+     ==> (Ex #j. TermCaps(T, sid, c)@j) | (Ex #r. Corrupt(Sn)@r) | (Ex #r. CorruptT(T)@r)"
+
+lemma no_identity_misbinding:
+  "All Sn A T sid sid2 K #i #j. NodeAccepts(Sn, A, sid2, K)@i & TermKey(T, sid, Sn, K)@j
+     ==> (A = T) | (Ex #r. Corrupt(Sn)@r)"
+
+end

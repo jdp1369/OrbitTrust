@@ -1,0 +1,98 @@
+theory OrbitHandover_v02
+/* Variant A. Bounded to epochs 0->1->2. Adds: capabilities in HANDOFF, explicit node->terminal
+   confirmation, secure ISL. */
+begin
+builtins: asymmetric-encryption, symmetric-encryption, hashing, signing
+
+restriction OneKeyPerNode: "All S #i #j. NodeSetup(S)@i & NodeSetup(S)@j ==> #i = #j"
+restriction OneKeyPerTerminal: "All T #i #j. TermSetup(T)@i & TermSetup(T)@j ==> #i = #j"
+restriction Equality: "All x y #i. Eq(x, y)@i ==> x = y"
+
+rule Terminal_Setup:
+  [ Fr(~ltk) ] --[ TermSetup($T) ]-> [ !TLtk($T, ~ltk), !TPk($T, pk(~ltk)), Out(pk(~ltk)) ]
+rule Node_Setup:
+  [ Fr(~dk) ] --[ NodeSetup($S) ]-> [ !Node($S, ~dk), !NodePk($S, pk(~dk)), Out(pk(~dk)) ]
+
+/* Phase 1 + 3 abstracted: T and S0 share K0; the client-authorised capability set is $caps */
+rule Session_Start:
+  [ Fr(~sid), Fr(~K), !Node(S0, dk0), !TLtk(T, ltk) ]
+  --[ TermKey(T, ~sid, S0, ~K), NodeAccepts(S0, T, ~sid, ~K), TermCaps(T, ~sid, $caps),
+      NodeCaps(S0, T, ~sid, $caps) ]->
+  [ TState(T, ~sid, S0, ~K, '0', $caps), NState(S0, T, ~sid, ~K, '0', $caps), Out(~sid) ]
+
+rule T_Prepos_01:
+  [ TState(T, sid, S, K, '0', caps), !NodePk(Sn, pkN), Fr(~ss), !TLtk(T, ltk) ]
+  --[ Prepos(T, sid, Sn) ]->
+  [ TWait(T, sid, S, K, Sn, ~ss, '1', caps),
+    Out(senc(<'prepos', sid, '1', Sn, aenc(~ss, pkN), sign(<'prepos', sid, '1', Sn, aenc(~ss, pkN), T, h(caps)>, ltk)>, K)) ]
+
+rule T_Prepos_12:
+  [ TState(T, sid, S, K, '1', caps), !NodePk(Sn, pkN), Fr(~ss), !TLtk(T, ltk) ]
+  --[ Prepos(T, sid, Sn) ]->
+  [ TWait(T, sid, S, K, Sn, ~ss, '2', caps),
+    Out(senc(<'prepos', sid, '2', Sn, aenc(~ss, pkN), sign(<'prepos', sid, '2', Sn, aenc(~ss, pkN), T, h(caps)>, ltk)>, K)) ]
+
+rule N_Handoff_01:
+  [ NState(S, T, sid, K, '0', caps), In(senc(<'prepos', sid, '1', Sn, ct, sg>, K)) ]
+  --[ Handoff(S, Sn, T, sid) ]->
+  [ ISL(S, Sn, <T, sid, '1', ct, h(<'chain', K>), sg, h(caps), caps>) ]
+
+rule N_Handoff_12:
+  [ NState(S, T, sid, K, '1', caps), In(senc(<'prepos', sid, '2', Sn, ct, sg>, K)) ]
+  --[ Handoff(S, Sn, T, sid) ]->
+  [ ISL(S, Sn, <T, sid, '2', ct, h(<'chain', K>), sg, h(caps), caps>) ]
+
+rule Corrupt_Node:
+  [ !Node(S, dk) ] --[ Corrupt(S) ]-> [ !Compromised(S), Out(dk) ]
+rule Leak_Session:
+  [ !Compromised(S), NState(S, T, sid, K, ep, caps) ] --[ Leak(S, sid) ]-> [ Out(<T, sid, K>) ]
+
+rule Corrupt_Handoff:
+  [ !Compromised(S), In(<Sn, T, sid, ep, ct, c, sg, ht, caps>) ]
+  --[ FakeHandoff(S, Sn) ]->
+  [ ISL(S, Sn, <T, sid, ep, ct, c, sg, ht, caps>) ]
+
+rule N_Accept_1:
+  [ ISL(S, Sn, <T, sid, '1', aenc(ss, pk(dk)), c, sg, htok, caps>), !Node(Sn, dk), !TPk(T, pkT) ]
+  --[ Eq(verify(sg, <'prepos', sid, '1', Sn, aenc(ss, pk(dk)), T, htok>, pkT), true) ]->
+  [ NPending(Sn, T, sid, h(<ss, c, Sn, '1'>), '1', caps) ]
+
+rule N_Accept_2:
+  [ ISL(S, Sn, <T, sid, '2', aenc(ss, pk(dk)), c, sg, htok, caps>), !Node(Sn, dk), !TPk(T, pkT) ]
+  --[ Eq(verify(sg, <'prepos', sid, '2', Sn, aenc(ss, pk(dk)), T, htok>, pkT), true) ]->
+  [ NPending(Sn, T, sid, h(<ss, c, Sn, '2'>), '2', caps) ]
+
+rule T_Confirm:
+  let Kn = h(<ss, h(<'chain', K>), Sn, ep>) in
+  [ TWait(T, sid, S, K, Sn, ss, ep, caps) ]
+  --[ TermKey(T, sid, Sn, Kn) ]->
+  [ TState(T, sid, Sn, Kn, ep, caps), TAwait(T, sid, Sn, Kn), Out(<'confirm', sid, h(<'cT', sid, Kn>)>) ]
+
+rule N_Confirm:
+  [ NPending(Sn, T, sid, Kn, ep, caps), In(<'confirm', sid, h(<'cT', sid, Kn>)>) ]
+  --[ NodeAccepts(Sn, T, sid, Kn), NodeCaps(Sn, T, sid, caps) ]->
+  [ NState(Sn, T, sid, Kn, ep, caps), Out(h(<'cS', sid, Kn>)) ]
+
+rule T_Final:
+  [ TAwait(T, sid, Sn, Kn), In(h(<'cS', sid, Kn>)) ] --[ TermAccepts(T, sid, Sn, Kn) ]-> [ ]
+
+lemma executable:
+  exists-trace "Ex S Sn T sid K #i #j #k. Handoff(S, Sn, T, sid)@i & NodeAccepts(Sn, T, sid, K)@j
+     & TermAccepts(T, sid, Sn, K)@k & not (Ex X #c. Corrupt(X)@c)"
+
+lemma epoch_key_secrecy:
+  "All T sid Sn K #i #j. TermKey(T, sid, Sn, K)@i & K(K)@j ==> Ex #r. Corrupt(Sn)@r"
+
+lemma terminal_auth_at_new_node:
+  "All Sn T sid K #i. NodeAccepts(Sn, T, sid, K)@i
+     ==> (Ex #j. TermKey(T, sid, Sn, K)@j) | (Ex #r. Corrupt(Sn)@r)"
+
+lemma node_auth_at_terminal:
+  "All T sid Sn K #i. TermAccepts(T, sid, Sn, K)@i
+     ==> (Ex #j. NodeAccepts(Sn, T, sid, K)@j & #j < #i) | (Ex #r. Corrupt(Sn)@r)"
+
+lemma capability_integrity:
+  "All Sn T sid c #i. NodeCaps(Sn, T, sid, c)@i
+     ==> (Ex #j. TermCaps(T, sid, c)@j) | (Ex #r. Corrupt(Sn)@r)"
+
+end
